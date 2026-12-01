@@ -1,3 +1,4 @@
+import {isCaptchaSolverAd} from '../_lib/enquiry-spam';
 import {captureEnquiry, readBytes, type DashboardEnv} from '../_lib/dashboard';
 interface Env extends DashboardEnv { LEAD_TO_EMAIL?: string }
 interface PagesContext {request:Request;env:Env}
@@ -16,6 +17,9 @@ export const onRequestPost = async ({request,env}:PagesContext):Promise<Response
   if(!env.RESEND_API_KEY||!env.LEAD_TO_EMAIL) return new Response('Lead service is not configured.',{status:503});
   const allowed=['locale','tour','journey','title','firstName','lastName','email','phone','residence','preferredContact','destination','departureDate','dateFlexibility','duration','adults','children','childrenAges','rooms','departureAirport','flightsStatus','budgetCurrency','budgetPerPerson','accommodation','interests','pace','roomArrangement','requirements','message','consent'];
   const payload=Object.fromEntries(allowed.map(key=>[key,form.getAll(key).map(value=>String(value).slice(0,2000)).join(', ')]));
+  if ([payload.message, payload.requirements].some(isCaptchaSolverAd)) {
+    return new Response('Please check your enquiry details.', {status:422});
+  }
   let reference='';
   if(env.DASHBOARD_CAPTURE==='true'){
     try{const enquiry=await captureEnquiry(env,{name:`${payload.firstName} ${payload.lastName}`,email,phone:payload.phone,source:'Website contact form',message:payload.message||payload.requirements,requirements:payload});reference=enquiry.reference}catch{return new Response('We could not save the enquiry. Please try again.',{status:503})}
