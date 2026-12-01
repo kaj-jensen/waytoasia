@@ -1,3 +1,4 @@
+import {isCaptchaSolverAd} from '../_lib/enquiry-spam';
 import {sendLogged} from '../_lib/dashboard-email';
 import {captureEnquiry,readBytes} from '../_lib/dashboard';
 import {clean,consultantEmail,customerEmail,hashToken,manageProposalUrl,publicProposalUrl,randomToken,sendResend,type ProposalEnv,type ProposalRow,type StoredProposalPayload} from '../_lib/proposals';
@@ -34,6 +35,7 @@ export const onRequestPost=async({request,env}:PagesContext):Promise<Response>=>
   const email=clean(input.email,240).toLowerCase();
   const phone=clean(input.phone,100);
   const message=clean(input.message,1600);
+  if (isCaptchaSolverAd(message)) return json({error:'Please check your enquiry details.'},422);
   const consent=input.consent===true;
   const locale=/^(en|es|it|fr|nl|hu|sv|da|no)$/.test(clean(input.locale,5))?clean(input.locale,5):'en';
   const suggestion=input.suggestion&&typeof input.suggestion==='object'?input.suggestion as Record<string,unknown>:{},profile=input.profile&&typeof input.profile==='object'?input.profile as Record<string,unknown>:{},builderChoices=input.builderChoices&&typeof input.builderChoices==='object'?input.builderChoices as Record<string,unknown>:{};
