@@ -13,8 +13,8 @@ export const countries:Country[]=[
     "name": "China",
     "nativeName": "中国",
     "code": "PEK",
-    "hero": "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=1800&q=84",
-    "tile": "https://images.unsplash.com/photo-1718027808460-7069cf0ca9ae?auto=format&fit=crop&w=1200&q=82",
+    "hero": "/images/catalogue/photo-1508804185872-d7badad00f7d-2200.webp",
+    "tile": "/images/catalogue/photo-1718027808460-7069cf0ca9ae-2200.webp",
     "alt": "The Great Wall winding through green mountains",
     "intro": "Ancient dynasties and restless megacities share the same horizon. China rewards time: a tea poured slowly, a courtyard at dawn, a mountain path beyond the crowds.",
     "regions": [
@@ -37,9 +37,9 @@ export const countries:Country[]=[
       "Visa requirements vary; we advise for each passport."
     ],
     "gallery": [
-      "https://images.unsplash.com/photo-1769931676214-17ad2fe24461?auto=format&fit=crop&w=1800&q=84",
-      "https://images.unsplash.com/photo-1523731407965-2430cd12f5e4?auto=format&fit=crop&w=1800&q=84",
-      "https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=1800&q=84"
+      "/images/catalogue/photo-1769931676214-17ad2fe24461-2200.webp",
+      "/images/catalogue/photo-1523731407965-2430cd12f5e4-2200.webp",
+      "/images/catalogue/photo-1547981609-4b6bfe67ca0b-2200.webp"
     ]
   },
   {
@@ -71,9 +71,9 @@ export const countries:Country[]=[
       "Summer can be hot and wet. We adapt outdoor plans to the season and local conditions."
     ],
     "gallery": [
-      "https://images.unsplash.com/photo-1717346255618-1fbc136cb8f9?auto=format&fit=crop&w=1400&q=82",
-      "https://images.unsplash.com/photo-1700277841528-3bb0633675f1?auto=format&fit=crop&w=1400&q=82",
-      "https://images.unsplash.com/photo-1778162346658-93f92fb7904f?auto=format&fit=crop&w=1400&q=82"
+      "/images/catalogue/photo-1717346255618-1fbc136cb8f9-2200.webp",
+      "/images/catalogue/photo-1700277841528-3bb0633675f1-2200.webp",
+      "/images/catalogue/photo-1778162346658-93f92fb7904f-2200.webp"
     ]
   },
   {
@@ -81,7 +81,7 @@ export const countries:Country[]=[
     "name": "Thailand",
     "nativeName": "ประเทศไทย",
     "code": "BKK",
-    "hero": "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1800&q=84",
+    "hero": "/images/catalogue/photo-1528181304800-259b08848526-2200.webp",
     "tile": "/images/destinations/thailand-temple-2536.jpg",
     "alt": "Golden Thai temple beneath a dramatic blue sky",
     "intro": "Thailand’s warmth is more than climate. Markets, forest temples and island mornings come together through a culture of welcome and an extraordinary food tradition.",
@@ -105,9 +105,9 @@ export const countries:Country[]=[
       "Shoulders and knees should be covered at temples."
     ],
     "gallery": [
-      "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1800&q=84",
-      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1800&q=84",
-      "https://images.unsplash.com/photo-1552550018-5253c1b171e1?auto=format&fit=crop&w=1800&q=84"
+      "/images/catalogue/photo-1552465011-b4e21bf6e79a-2200.webp",
+      "/images/catalogue/photo-1537996194471-e657df975ab4-2200.webp",
+      "/images/catalogue/photo-1552550018-5253c1b171e1-2200.webp"
     ]
   },
   {
@@ -115,7 +115,7 @@ export const countries:Country[]=[
     "name": "Vietnam",
     "nativeName": "Việt Nam",
     "code": "SGN",
-    "hero": "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1800&q=84",
+    "hero": "/images/catalogue/photo-1528127269322-539801943592-2200.webp",
     "tile": "/images/destinations/vietnam-boat-1200.jpg",
     "alt": "Travellers crossing a river by boat beneath limestone cliffs in Vietnam",
     "intro": "A long, generous country of layered history, vivid street food and landscapes that change with every latitude. Vietnam is best experienced as a rhythm, not a checklist.",
@@ -139,9 +139,9 @@ export const countries:Country[]=[
       "E-visas are available to many nationalities."
     ],
     "gallery": [
-      "https://images.unsplash.com/photo-1521993117367-b7f70ccd029d?auto=format&fit=crop&w=1800&q=84",
-      "https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=1800&q=84",
-      "https://images.unsplash.com/photo-1540611025311-01df3cef54b5?auto=format&fit=crop&w=1800&q=84"
+      "/images/catalogue/photo-1521993117367-b7f70ccd029d-2200.webp",
+      "/images/catalogue/photo-1509030450996-dd1a26dda07a-2200.webp",
+      "/images/catalogue/photo-1540611025311-01df3cef54b5-2200.webp"
     ]
   },
   {
@@ -149,8 +149,8 @@ export const countries:Country[]=[
     "name": "Indonesia",
     "nativeName": "Indonesia",
     "code": "DPS",
-    "hero": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1800&q=84",
-    "tile": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1800&q=84",
+    "hero": "/images/catalogue/photo-1537996194471-e657df975ab4-2200.webp",
+    "tile": "/images/catalogue/photo-1537996194471-e657df975ab4-2200.webp",
     "alt": "Rice terraces glowing in morning light in Indonesia",
     "intro": "Across thousands of islands, Indonesia offers volcanic landscapes, layered spiritual traditions and coastlines that invite a slower sense of time.",
     "regions": [
@@ -173,9 +173,9 @@ export const countries:Country[]=[
       "Temple and village visits call for respectful dress."
     ],
     "gallery": [
-      "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1800&q=84",
-      "https://images.unsplash.com/photo-1539367628448-4bc5c9d171c8?auto=format&fit=crop&w=1800&q=84",
-      "https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?auto=format&fit=crop&w=1800&q=84"
+      "/images/catalogue/photo-1518548419970-58e3b4079ab2-2200.webp",
+      "/images/catalogue/photo-1539367628448-4bc5c9d171c8-2200.webp",
+      "/images/catalogue/photo-1577717903315-1691ae25ab3f-2200.webp"
     ]
   }
 ];
@@ -204,7 +204,7 @@ export const tours:Tour[]=[
       "NOK": 76800,
       "HUF": 2590000
     },
-    "image": "https://images.unsplash.com/photo-1668333140118-84e827fe42ca?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1668333140118-84e827fe42ca-2200.webp",
     "teaser": "Beijing’s hidden lanes, the Great Wall at first light and Yunnan’s old tea road.",
     "groupSize": "Private · 2–8 guests",
     "departures": [
@@ -309,7 +309,7 @@ export const tours:Tour[]=[
     ],
     "pace": "Balanced with time to explore",
     "meals": "Daily breakfast",
-    "image": "https://images.unsplash.com/photo-1653632445006-0ed9bbe32672?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1653632445006-0ed9bbe32672-2200.webp",
     "dailyItinerary": [
       {
         "day": 1,
@@ -455,7 +455,7 @@ export const tours:Tour[]=[
       "NOK": 57600,
       "HUF": 1940000
     },
-    "image": "https://images.unsplash.com/photo-1524189791114-9781ece3d3ed?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1524189791114-9781ece3d3ed-2200.webp",
     "teaser": "Bangkok kitchens, Lanna craft and an island chosen for the season.",
     "groupSize": "Private · 2–10 guests",
     "departures": [
@@ -513,7 +513,7 @@ export const tours:Tour[]=[
       "NOK": 65100,
       "HUF": 2200000
     },
-    "image": "https://images.unsplash.com/photo-1750900142272-b2c6f4867c79?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1750900142272-b2c6f4867c79-2200.webp",
     "teaser": "A culinary thread from Hanoi’s alleys to the gardens of the Mekong.",
     "groupSize": "Small group · 6–12 guests",
     "departures": [
@@ -572,7 +572,7 @@ export const tours:Tour[]=[
       "NOK": 84400,
       "HUF": 2850000
     },
-    "image": "https://images.unsplash.com/photo-1596402184320-417e7178b2cd?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1596402184320-417e7178b2cd-2200.webp",
     "teaser": "Temple dawns in Java, ritual Bali and a private boat through Komodo.",
     "groupSize": "Private · 2–8 guests",
     "departures": [
@@ -628,7 +628,7 @@ export const tours:Tour[]=[
       "NOK": 68500,
       "HUF": 2300000
     },
-    "image": "https://images.unsplash.com/photo-1516608977595-3c49f7039912?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1516608977595-3c49f7039912-2200.webp",
     "teaser": "Shanghai energy, Hangzhou tea country and granite peaks wrapped in cloud.",
     "departures": [
       "Mar–May",
@@ -695,7 +695,7 @@ export const tours:Tour[]=[
       "NOK": 72600,
       "HUF": 2440000
     },
-    "image": "https://images.unsplash.com/photo-1617470464957-55fc5a6f2894?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1617470464957-55fc5a6f2894-2200.webp",
     "teaser": "Imperial Xi’an, Chengdu’s teahouses and the highland lanes of Lijiang.",
     "departures": [
       "Apr–Jun",
@@ -876,7 +876,7 @@ export const tours:Tour[]=[
     ],
     "pace": "Balanced with time to explore",
     "meals": "Daily breakfast",
-    "image": "https://images.unsplash.com/photo-1661366394743-fe30fe478ef7?auto=format&fit=crop&w=1400&q=82"
+    "image": "/images/catalogue/photo-1661366394743-fe30fe478ef7-2200.webp"
   },
   {
     "slug": "mountains-and-east-sea",
@@ -943,7 +943,7 @@ export const tours:Tour[]=[
     ],
     "pace": "Balanced with time to explore",
     "meals": "Daily breakfast",
-    "image": "https://images.unsplash.com/photo-1700061291361-b8aa1f40abb8?auto=format&fit=crop&w=1400&q=82"
+    "image": "/images/catalogue/photo-1700061291361-b8aa1f40abb8-2200.webp"
   },
   {
     "slug": "seoul-and-jeju-slowly",
@@ -1009,7 +1009,7 @@ export const tours:Tour[]=[
     ],
     "pace": "Balanced with time to explore",
     "meals": "Daily breakfast",
-    "image": "https://images.unsplash.com/photo-1622209018972-097984086b0b?auto=format&fit=crop&w=1400&q=82"
+    "image": "/images/catalogue/photo-1622209018972-097984086b0b-2200.webp"
   },
   {
     "slug": "kingdoms-of-siam",
@@ -1034,7 +1034,7 @@ export const tours:Tour[]=[
       "NOK": 52400,
       "HUF": 1760000
     },
-    "image": "https://images.unsplash.com/photo-1576311510484-ab9fbdb2a47e?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1576311510484-ab9fbdb2a47e-2200.webp",
     "teaser": "Follow Thailand’s former capitals north from Bangkok to Chiang Mai.",
     "departures": [
       "Nov–Feb"
@@ -1100,7 +1100,7 @@ export const tours:Tour[]=[
       "NOK": 59900,
       "HUF": 2010000
     },
-    "image": "https://images.unsplash.com/photo-1578157693553-69118df519ed?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1578157693553-69118df519ed-2200.webp",
     "teaser": "City energy, rainforest stillness and a low-key island in Phang Nga Bay.",
     "departures": [
       "Dec–Apr"
@@ -1166,7 +1166,7 @@ export const tours:Tour[]=[
       "NOK": 46000,
       "HUF": 1540000
     },
-    "image": "https://images.unsplash.com/photo-1671188893377-ee825a53d27f?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1671188893377-ee825a53d27f-2200.webp",
     "teaser": "Mountain roads, tea gardens and the living craft traditions of the north.",
     "departures": [
       "Nov–Feb"
@@ -1232,7 +1232,7 @@ export const tours:Tour[]=[
       "NOK": 50100,
       "HUF": 1680000
     },
-    "image": "https://images.unsplash.com/photo-1557750255-c76072a7aad1?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1557750255-c76072a7aad1-2200.webp",
     "teaser": "Hanoi street life, limestone valleys and an intimate sailing on Lan Ha Bay.",
     "departures": [
       "Feb–Apr",
@@ -1300,7 +1300,7 @@ export const tours:Tour[]=[
       "NOK": 55800,
       "HUF": 1870000
     },
-    "image": "https://images.unsplash.com/photo-1728012046416-a04bcd94b832?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1728012046416-a04bcd94b832-2200.webp",
     "teaser": "Imperial gardens, fishing villages and a graceful rail journey down the coast.",
     "departures": [
       "Feb–Aug"
@@ -1366,7 +1366,7 @@ export const tours:Tour[]=[
       "NOK": 44900,
       "HUF": 1500000
     },
-    "image": "https://images.unsplash.com/photo-1624937195771-358add2e0d9d?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1624937195771-358add2e0d9d-2200.webp",
     "teaser": "Contemporary Saigon gives way to orchards, river towns and borderland stories.",
     "departures": [
       "Dec–Apr"
@@ -1433,7 +1433,7 @@ export const tours:Tour[]=[
       "NOK": 67400,
       "HUF": 2260000
     },
-    "image": "https://images.unsplash.com/photo-1661129569909-cb5a1612542a?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1661129569909-cb5a1612542a-2200.webp",
     "teaser": "Railways, royal cities and a dramatic overland route between Java’s volcanoes.",
     "departures": [
       "Apr–Oct"
@@ -1500,7 +1500,7 @@ export const tours:Tour[]=[
       "NOK": 58800,
       "HUF": 1970000
     },
-    "image": "https://images.unsplash.com/photo-1682406187130-84561b4e0e78?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1682406187130-84561b4e0e78-2200.webp",
     "teaser": "Artist-led Ubud, Sidemen rice country and the cooler landscapes of Munduk.",
     "departures": [
       "Apr–Oct"
@@ -1566,7 +1566,7 @@ export const tours:Tour[]=[
       "NOK": 73800,
       "HUF": 2490000
     },
-    "image": "https://images.unsplash.com/photo-1736523076168-fdda4640f1d8?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1736523076168-fdda4640f1d8-2200.webp",
     "teaser": "A private phinisi, dragon country and an overland finale across Flores.",
     "departures": [
       "May–Oct"
@@ -1617,7 +1617,7 @@ export const journeyStyles:JourneyStyle[]=[
     "label": "First journeys",
     "eyebrow": "A confident beginning",
     "description": "Landmark places balanced with quieter encounters, designed for travellers discovering Asia for the first time.",
-    "image": "https://images.unsplash.com/photo-1659233306527-226a26a08634?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1659233306527-226a26a08634-2200.webp",
     "idealFor": "First-time visitors",
     "pace": "Balanced"
   },
@@ -1626,7 +1626,7 @@ export const journeyStyles:JourneyStyle[]=[
     "label": "Food & culture",
     "eyebrow": "Follow the table",
     "description": "Market mornings, family kitchens, design studios and traditions understood through the people keeping them alive.",
-    "image": "https://images.unsplash.com/photo-1672934324490-0b8086f41414?auto=format&fit=crop&w=1200&q=84",
+    "image": "/images/catalogue/photo-1672934324490-0b8086f41414-2200.webp",
     "idealFor": "Curious eaters",
     "pace": "Immersive"
   },
@@ -1635,7 +1635,7 @@ export const journeyStyles:JourneyStyle[]=[
     "label": "Nature & wild places",
     "eyebrow": "Beyond the cities",
     "description": "Volcanic islands, highland trails, forest lodges and coastlines selected for season, access and conservation.",
-    "image": "https://images.unsplash.com/photo-1709064155843-fe1acf2998eb?auto=format&fit=crop&w=1200&q=84",
+    "image": "/images/catalogue/photo-1709064155843-fe1acf2998eb-2200.webp",
     "idealFor": "Active travellers",
     "pace": "Adventurous"
   },
@@ -1766,7 +1766,7 @@ export const articles:Article[]=[
     "category": "Seasons",
     "title": "South Korea, season by season",
     "standfirst": "Plan around the route: city walks, mountain colour and Jeju’s coastal landscapes each have their own rhythm.",
-    "image": "https://images.unsplash.com/photo-1741311961567-da87b811faae?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1741311961567-da87b811faae-2200.webp",
     "published": "2026-09-17",
     "readTime": "3 min",
     "body": [
@@ -1781,7 +1781,7 @@ export const articles:Article[]=[
     "category": "Culture",
     "title": "Staying in a hanok",
     "standfirst": "Traditional Korean architecture can be a memorable part of the journey. Choose the room and comfort level as carefully as the setting.",
-    "image": "https://images.unsplash.com/photo-1653230675261-fe00bde32c8e?auto=format&fit=crop&w=1400&q=82",
+    "image": "/images/catalogue/photo-1653230675261-fe00bde32c8e-2200.webp",
     "published": "2026-09-17",
     "readTime": "3 min",
     "body": [

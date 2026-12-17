@@ -2,6 +2,7 @@
 import {createServer} from 'node:http';
 import {readFile,mkdir,stat} from 'node:fs/promises';
 import path from 'node:path';
+import {gzipSync} from 'node:zlib';
 import lighthouse from 'lighthouse';
 import {launch} from 'chrome-launcher';
 const config=JSON.parse(await readFile(new URL('../lighthouserc.json',import.meta.url)));
@@ -13,7 +14,13 @@ const server=createServer(async(req,res)=>{
   let target=path.resolve(root,'.'+pathname);
   if(!target.startsWith(root+path.sep)&&target!==root)throw new Error('Invalid path');
   if((await stat(target)).isDirectory())target=path.join(target,'index.html');
-  res.setHeader('Content-Type',mime[path.extname(target)]??'application/octet-stream');res.end(await readFile(target));
+  const contentType=mime[path.extname(target)]??'application/octet-stream';
+  const body=await readFile(target);
+  res.setHeader('Content-Type',contentType);
+  // Pages compresses text responses; measure the same transfer sizes locally.
+  if(/text\/|javascript|json|svg/.test(contentType)&&String(req.headers['accept-encoding']).includes('gzip')){
+   res.setHeader('Content-Encoding','gzip');res.setHeader('Vary','Accept-Encoding');res.end(gzipSync(body));
+  }else res.end(body);
  }catch{res.writeHead(404);res.end('Not found')}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

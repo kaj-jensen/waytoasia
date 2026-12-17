@@ -1,4 +1,3 @@
-import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import {legFeatures} from './mapGeometry';
 import {addRouteLayers,basemapStyleUrl,styleBasemap} from './liveMapStyle';
@@ -71,7 +70,7 @@ if(root){
  async function loadMap(){
   if(loading)return;loading=true;
   try{
-   const {Map,NavigationControl,Marker,setWorkerUrl}=await import('maplibre-gl');
+   const [{Map,NavigationControl,Marker,setWorkerUrl}]=await Promise.all([import('maplibre-gl'),import('maplibre-gl/dist/maplibre-gl.css')]);
    setWorkerUrl(workerUrl);
    map=new Map({container:'journey-live-map',style:basemapStyleUrl,center:config.points[0],zoom:5,attributionControl:{compact:true},scrollZoom:false});
    map.addControl(new NavigationControl({showCompass:false}),'top-right');

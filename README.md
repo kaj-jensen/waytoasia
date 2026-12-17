@@ -52,7 +52,7 @@ To add a tenth language, add the locale code and UI strings in `src/i18n.ts`, th
 
 ## Photography
 
-Launch imagery uses curated Unsplash URLs with responsive CDN parameters. Every image slot has a stable aspect ratio and maps one-to-one to a Sanity image field. Replace an image in Sanity, preserve its crop/hotspot, and supply localized alt text. Final production assets can be migrated to Cloudflare Images without changing the content model.
+The 143 formerly hotlinked Unsplash photographs are hosted as responsive WebP files in `public/images/catalogue/` on the existing Cloudflare Pages site. No R2, image-transformation service or paid Images subscription is required. `src/content/catalogueImageVariants.json` retains the original asset IDs, source pages and actual variant dimensions; `photoSize` selects these local variants. Tour ownership and source credits remain in `tourPhotos.ts`, and galleries show their recorded places. The import recipe is `scripts/import-catalogue-photos.mjs`; originals remain outside the repository.
 
 ## Lead form
 

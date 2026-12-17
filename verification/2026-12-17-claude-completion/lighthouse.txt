@@ -1,0 +1,19 @@
+
+> waytoasia@0.1.0 check:lighthouse
+> node scripts/check-lighthouse.mjs
+
+PASS /en/ categories:performance: 0.93
+PASS /en/ categories:accessibility: 1
+PASS /en/ categories:seo: 1
+WARN /en/ largest-contentful-paint: 3003.8216999999995
+PASS /en/ cumulative-layout-shift: 0.0007432674369557856
+PASS /en/south-korea/ categories:performance: 0.93
+PASS /en/south-korea/ categories:accessibility: 0.95
+PASS /en/south-korea/ categories:seo: 1
+WARN /en/south-korea/ largest-contentful-paint: 3005.57175
+PASS /en/south-korea/ cumulative-layout-shift: 0
+PASS /en/thailand/tours/kingdoms-of-siam/ categories:performance: 0.91
+PASS /en/thailand/tours/kingdoms-of-siam/ categories:accessibility: 1
+PASS /en/thailand/tours/kingdoms-of-siam/ categories:seo: 1
+WARN /en/thailand/tours/kingdoms-of-siam/ largest-contentful-paint: 3306.6910000000003
+PASS /en/thailand/tours/kingdoms-of-siam/ cumulative-layout-shift: 0.00005918461263328643

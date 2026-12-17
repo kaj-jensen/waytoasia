@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {statSync} from 'node:fs';
+import catalogueImages from '../src/content/catalogueImageVariants.json';
+import {tourPhotos} from '../src/content/tourPhotos';
 import {locales,localizeContent,tr} from '../src/i18n';
 import {countries,tours,articles,journeyStyles} from '../src/content/data';
 import {photoSize,photoSrcSet} from '../src/lib/photoSize';
@@ -23,4 +26,19 @@ test('responsive journal images use actual dimensions and preserve photograph id
  }
  const local=photoSrcSet('/images/destinations/south-korea-hero-1600.webp',[240,480,720])!;
  assert.ok(local.includes('480.webp 480w'));assert.ok(local.includes('768.webp 768w'));assert.ok(!local.includes(' 240w'));assert.equal(local.split(', ').length,2);
+});
+
+
+test('catalogue photographs use local responsive files and retain exclusive tour ownership',()=>{
+ assert.equal(Object.keys(catalogueImages).length,143);
+ const owners=new Map<string,string>();
+ for(const tour of tours)for(const photo of tourPhotos[tour.slug]){
+  const id=photo.src.replace(/-\d+\.(jpg|webp)$/,'');
+  assert.ok(!owners.has(id),`${id} shared by ${owners.get(id)} and ${tour.slug}`);owners.set(id,tour.slug);
+ }
+ for(const [source,image] of Object.entries(catalogueImages)){
+  assert.ok(source.startsWith('/images/catalogue/'));assert.ok(image.source);
+  assert.equal(photoSize(source,768),image.variants.find(variant=>variant.width>=768)!.src);
+  for(const variant of image.variants){assert.ok(statSync('public'+variant.src).size>0);assert.ok(variant.src.includes(image.assetId));assert.ok(photoSrcSet(source)!.includes(`${variant.src} ${variant.width}w`)||variant.width===240);}
+ }
 });

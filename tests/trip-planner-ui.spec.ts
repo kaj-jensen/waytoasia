@@ -12,11 +12,13 @@ test('trip planner creates a clearly unbooked itinerary suggestion',async({page}
   await expect(page.getByRole('heading',{name:'Design a journey worth taking.'})).toBeVisible();
   await expect(page.getByText('Journey Designer · Way to Asia')).toBeVisible();
   await page.getByLabel('Thailand').check();
-  await page.getByLabel('Food & local culture').check();
+  await page.locator('.trip-planner button[type="submit"]').click();
   await page.getByLabel('Outbound date').fill('2027-03-10');
   await page.getByLabel('Return date').fill('2027-03-21');
   await page.getByLabel('Date flexibility').selectOption('3');
   await page.getByLabel('Departure airport or city').fill('Copenhagen (CPH)');
+  await page.locator('.trip-planner button[type="submit"]').click();
+  await page.getByLabel('Food & local culture').check();
   await page.getByRole('button',{name:/Create my trip idea/}).click();
   await expect(page.getByRole('heading',{name:'We’re putting your journey together'})).toBeVisible();
   await expect(page.getByText('Keep this page open — your itinerary will appear here automatically.')).toBeVisible();
@@ -63,7 +65,7 @@ test('trip planner remains usable at a mobile width',async({page})=>{
   await expect(page.getByRole('heading',{name:'Design en rejse, der er værd at tage på.'})).toBeVisible();
   await expect(page.locator('.menu')).toBeVisible();
   await expect(page.locator('.menu')).not.toHaveAccessibleName('');
-  await expect(page.getByRole('button',{name:/Skab mit rejseforslag/})).toBeVisible();
+  await expect(page.getByRole('button',{name:/Fortsæt/})).toBeVisible();
 });
 
 test('agent plans beyond the catalogue and revises the complete journey',async({page})=>{
@@ -80,9 +82,12 @@ test('agent plans beyond the catalogue and revises the complete journey',async({
   await page.goto('/en/trip-planner');
   await expect(page.getByText('Anywhere in Asia',{exact:true})).toHaveCount(0);
   await page.getByLabel('Other countries or regions in Asia').fill('Japan and Taiwan');
+  await page.locator('.trip-planner button[type="submit"]').click();
   await page.getByLabel('Outbound date').fill('2027-04-05');
   await page.getByLabel('Return date').fill('2027-04-16');
   await page.getByLabel('Departure airport or city').fill('Copenhagen (CPH)');
+  await page.locator('.trip-planner button[type="submit"]').click();
+  await page.getByLabel('Food & local culture').check();
   await page.getByRole('button',{name:/Create my trip idea/}).click();
   await expect(page.getByRole('heading',{name:independent.title})).toBeVisible();
   await expect(page.getByText('Tailor-made beyond the catalogue')).toBeVisible();
@@ -107,10 +112,12 @@ for(const locale of ['da','sv','no','es','it','fr','nl','hu']){
   await page.goto(`/${locale}/trip-planner/`);
   await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
   for(const country of ['China','South Korea','Thailand','Vietnam','Indonesia'])await expect(page.getByLabel(text(country),{exact:true})).toBeVisible();
-  await page.locator('[name="travelStartDate"]').fill('2027-03-10');
+  await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('[name="travelStartDate"]').fill('2027-03-10');
   await page.locator('[name="travelEndDate"]').fill('2027-03-21');
   await page.locator('[name="departureAirport"]').fill('Copenhagen');
-  await page.locator('[name="interests"][value="food"]').check();
+  await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('[name="interests"][value="food"]').check();
   await page.locator('.trip-planner button[type="submit"]').click();
   await expect(page.getByRole('heading',{name:text('Build this journey around you')})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Build this journey around you'})).toHaveCount(0);
@@ -134,9 +141,11 @@ test('localized planner does not expose English backend or network errors',async
  await page.route('**/api/trip-suggestion',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Upstream request failed'})}));
  await page.goto('/fr/trip-planner/');
  await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
+ await page.locator('.trip-planner button[type="submit"]').click();
  await page.locator('[name="travelStartDate"]').fill('2027-03-10');
  await page.locator('[name="travelEndDate"]').fill('2027-03-21');
   await page.locator('[name="departureAirport"]').fill('Copenhagen');
+ await page.locator('.trip-planner button[type="submit"]').click();
  await page.locator('[name="interests"][value="food"]').check();
  await page.locator('.trip-planner button[type="submit"]').click();
  await expect(page.getByRole('alert')).toContainText('Nous n’avons pas pu préparer');
@@ -155,7 +164,9 @@ test('AI planner carries selected test flight itinerary into the customer journe
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});await page.goto('/en/trip-planner/');
   await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
-  await page.locator('[name="travelStartDate"]').fill('2027-03-10');await page.locator('[name="travelEndDate"]').fill('2027-03-21');await page.locator('[name="departureAirport"]').fill('Copenhagen');await page.locator('[name="interests"][value="food"]').check();await page.locator('.trip-planner button[type="submit"]').click();
+  await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('[name="travelStartDate"]').fill('2027-03-10');await page.locator('[name="travelEndDate"]').fill('2027-03-21');await page.locator('[name="departureAirport"]').fill('Copenhagen');await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('[name="interests"][value="food"]').check();await page.locator('.trip-planner button[type="submit"]').click();
   await expect(page.getByRole('heading',{name:'Flights for your journey'})).toBeVisible();
   await expect(page.locator('.planner-flights .hotel-option')).toHaveCount(2);
   const details=page.locator('.flight-details').first();
@@ -179,7 +190,9 @@ test('planner selects transfer preferences and saves them with the customer jour
  for(const width of [1440,390]){
  await page.setViewportSize({width,height:900});await page.goto('/en/trip-planner/');
  await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
- await page.locator('[name="travelStartDate"]').fill('2027-03-10');await page.locator('[name="travelEndDate"]').fill('2027-03-21');await page.locator('[name="departureAirport"]').fill('Copenhagen');await page.locator('[name="interests"][value="food"]').check();await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('[name="travelStartDate"]').fill('2027-03-10');await page.locator('[name="travelEndDate"]').fill('2027-03-21');await page.locator('[name="departureAirport"]').fill('Copenhagen');await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('[name="interests"][value="food"]').check();await page.locator('.trip-planner button[type="submit"]').click();
  await expect(page.getByRole('heading',{name:'Transfers between destinations'})).toBeVisible();
  await expect(page.locator('[name="transfer-0"][value="rail"]')).toBeChecked();
  await page.locator('[name="transfer-0"][value="air"]').check();
@@ -197,9 +210,11 @@ for(const locale of ['es','it','fr','nl','hu','sv','da','no'])test(`${locale}: s
  await page.setViewportSize({width:390,height:844});
  await page.goto(`/${locale}/trip-planner/`);
  await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
+ await page.locator('.trip-planner button[type="submit"]').click();
  await page.locator('[name="travelStartDate"]').fill('2027-03-10');
  await page.locator('[name="travelEndDate"]').fill('2027-03-21');
  await page.locator('[name="departureAirport"]').fill('Copenhagen');
+ await page.locator('.trip-planner button[type="submit"]').click();
  await page.locator('[name="interests"][value="food"]').check();
  await page.locator('.trip-planner button[type="submit"]').click();
  const cards=page.locator('.hotel-card');
@@ -237,10 +252,12 @@ test('AI itinerary shows its route on an interactive map',async({page})=>{
   await page.goto('/en/trip-planner');
   await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
   await page.getByLabel('Thailand').check();
-  await page.getByLabel('Food & local culture').check();
+  await page.locator('.trip-planner button[type="submit"]').click();
   await page.getByLabel('Outbound date').fill('2027-03-10');
   await page.getByLabel('Return date').fill('2027-03-21');
   await page.getByLabel('Departure airport or city').fill('Copenhagen (CPH)');
+  await page.locator('.trip-planner button[type="submit"]').click();
+  await page.getByLabel('Food & local culture').check();
   await page.getByRole('button',{name:/Create my trip idea/}).click();
   const map=page.locator('.planner-route-map');
   await map.scrollIntoViewIfNeeded();
@@ -269,10 +286,12 @@ test('streamed planning shows the route first, then saves a private link that re
   await page.goto('/en/trip-planner');
   await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
   await page.getByLabel('Thailand').check();
-  await page.getByLabel('Food & local culture').check();
+  await page.locator('.trip-planner button[type="submit"]').click();
   await page.getByLabel('Outbound date').fill('2027-03-10');
   await page.getByLabel('Return date').fill('2027-03-21');
   await page.getByLabel('Departure airport or city').fill('Copenhagen (CPH)');
+  await page.locator('.trip-planner button[type="submit"]').click();
+  await page.getByLabel('Food & local culture').check();
   await page.getByRole('button',{name:/Create my trip idea/}).click();
   await expect(page.getByRole('heading',{name:'We’re putting your journey together'})).toBeVisible();
   release();
@@ -288,7 +307,7 @@ test('an expired saved-trip link explains itself and leaves the form usable',asy
   await page.route('**/api/saved-trips/**',route=>route.fulfill({status:404,json:{error:'Not found'}}));
   await page.goto(`/en/trip-planner?trip=${'B'.repeat(43)}`);
   await expect(page.getByText('This saved trip has expired or the link is not valid.')).toBeVisible();
-  await expect(page.getByRole('button',{name:/Create my trip idea/})).toBeVisible();
+  await expect(page.getByRole('button',{name:/Continue/})).toBeVisible();
 });
 
 test('hotel cards say whether each hotel is confirmed to exist',async({page})=>{
@@ -297,10 +316,12 @@ test('hotel cards say whether each hotel is confirmed to exist',async({page})=>{
   await page.route('**/api/trip-suggestion',route=>route.fulfill({json:{suggestion:checked}}));
   await page.goto('/da/trip-planner/');
   await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
-  await page.locator('[name="travelStartDate"]').fill('2027-03-10');
+  await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('[name="travelStartDate"]').fill('2027-03-10');
   await page.locator('[name="travelEndDate"]').fill('2027-03-21');
   await page.locator('[name="departureAirport"]').fill('Copenhagen');
-  await page.locator('[name="interests"][value="food"]').check();
+  await page.locator('.trip-planner button[type="submit"]').click();
+ await page.locator('[name="interests"][value="food"]').check();
   await page.locator('.trip-planner button[type="submit"]').click();
   const cards=page.locator('.hotel-card');
   await expect(cards.first().locator('.hotel-check')).toHaveText('Nævnt i en kilde, vi henviser til');
@@ -316,9 +337,11 @@ for(const locale of ['en','da','sv','no','es','it','fr','nl','hu'] as const)test
  await page.route('**/api/trip-suggestion',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({suggestion:{...suggestion,signatureJourneys,matchedJourneys:[{slug:best.slug,name:best.name,country:best.country,duration:best.duration,href:best.href,prices:best.prices}]}})}));
  await page.goto(`/${locale}/trip-planner/`);
  await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
+ await page.locator('.trip-planner button[type="submit"]').click();
  await page.locator('[name="travelStartDate"]').fill('2027-03-10');
  await page.locator('[name="travelEndDate"]').fill('2027-03-21');
  await page.locator('[name="departureAirport"]').fill('Copenhagen');
+ await page.locator('.trip-planner button[type="submit"]').click();
  await page.locator('[name="interests"][value="food"]').check();
  await page.locator('.trip-planner button[type="submit"]').click();
  const card=page.locator('.result-grid aside .signature-match');
