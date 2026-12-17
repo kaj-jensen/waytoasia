@@ -3,7 +3,9 @@ import {readFileSync} from 'node:fs';
 import {generateKeyPair,exportJWK,SignJWT} from 'jose';
 import type {DashboardEnv} from '../../functions/_lib/dashboard';
 export function database(filename=':memory:'){
-  const sqlite=new DatabaseSync(filename);sqlite.exec('PRAGMA foreign_keys=ON');
+  const sqlite=new DatabaseSync(filename);
+  // Browser assertions and the preview server share this fixture database.
+  sqlite.exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON');
   for(const file of ['0001_create_proposals.sql','0002_staff_dashboard.sql']){
     if(!sqlite.prepare("SELECT name FROM sqlite_master WHERE name=?").get(file.startsWith('0001')?'proposals':'staff_users'))sqlite.exec(readFileSync(`migrations/${file}`,'utf8'));
   }
