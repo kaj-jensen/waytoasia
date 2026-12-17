@@ -2,7 +2,7 @@ import PlannerRouteMap from './PlannerRouteMap';
 import JourneyRecommendation from './JourneyRecommendation';
 import {journeyCopy} from '../content/journeyCopy';
 import {useEffect,useMemo,useState,type SyntheticEvent} from 'react';
-import {compactTripSuggestionForRefinement,hotelOptionMatchesBudget,type TripPlannerBudget,type TripSuggestion} from '../lib/tripPlanner';
+import {compactTripSuggestionForRefinement,type TripSuggestion} from '../lib/tripPlanner';
 
 type Locale = 'en'|'es'|'it'|'fr'|'nl'|'hu'|'sv'|'da'|'no';
 
@@ -112,16 +112,14 @@ export default function TripPlanner({locale='en',translations={}}:{locale?:Local
       const result=await response.json().catch(()=>({})) as {suggestion?:TripSuggestion;profile?:Record<string,unknown>};
       if(cancelled)return;
       if(!response.ok||!result.suggestion){setError(translate('This saved trip has expired or the link is not valid.'));setStatus('error');return}
-      const budget=String(result.profile?.budget||'comfort') as TripPlannerBudget;
-      showSuggestion(result.suggestion,result.profile??null,budget);setSavedLink(location.href);
+      showSuggestion(result.suggestion,result.profile??null);setSavedLink(location.href);
     }).catch(()=>{if(!cancelled){setError(translate('This saved trip has expired or the link is not valid.'));setStatus('error')}});
     return ()=>{cancelled=true};
   // Runs once on load; the link is read from the address bar.
   },[]);
-  function showSuggestion(next:TripSuggestion,nextProfile:Record<string,unknown>|null,budget:TripPlannerBudget){
-    const filtered={...next,hotelStays:(next.hotelStays??[]).map(stay=>({...stay,options:stay.options.filter(option=>hotelOptionMatchesBudget(option,budget))}))};
+  function showSuggestion(next:TripSuggestion,nextProfile:Record<string,unknown>|null){
     if(nextProfile){setProfile(nextProfile);setSelectedDestinations(Array.isArray(nextProfile.destinations)?nextProfile.destinations.map(String):[]);setSelectedInterests(Array.isArray(nextProfile.interests)?nextProfile.interests.map(String):[]);setTravelStartDate(String(nextProfile.travelStartDate||''));setTravelEndDate(String(nextProfile.travelEndDate||''));setDuration(Number(nextProfile.durationDays)||12);setChildCount(Number(nextProfile.children)||0)}
-    setSuggestion(filtered);setPreview(null);setStatus('idle');
+    setSuggestion(next);setPreview(null);setStatus('idle');
     requestAnimationFrame(()=>document.querySelector('[data-trip-result]')?.scrollIntoView({behavior:'smooth',block:'start'}));
   }
   /** Read the NDJSON progress stream; resolves with the final result event. */
@@ -139,7 +137,7 @@ export default function TripPlanner({locale='en',translations={}}:{locale?:Local
     return final;
   }
   async function requestSuggestion(body:Record<string,unknown>){
-    setPreview(null);const response=await fetch('/api/trip-suggestion',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson, application/json'},body:JSON.stringify(body)});const type=response.headers.get('content-type')??'';type Result={deliveryStatus?:string;suggestion?:TripSuggestion;error?:string;code?:string;phase?:string;requestId?:string;savedTrip?:{token:string;expiresAt:string};type?:string};const result=(type.includes('application/x-ndjson')?await readProgress(response):type.includes('application/json')?await response.json():null) as Result|null;if(!response.ok||!result?.suggestion||result.type==='error'){console.warn('Journey generation failed',{code:result?.code,phase:result?.phase,requestId:result?.requestId});throw new Error(result?.code==='AI_LIMIT'?a.capacityError:translate('We could not prepare a suggestion just now. Please try again.'));}const budget=String(body.budget||'comfort') as TripPlannerBudget;showSuggestion(result.suggestion,null,budget);setEmailStatus(result.deliveryStatus);
+    setPreview(null);const response=await fetch('/api/trip-suggestion',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson, application/json'},body:JSON.stringify(body)});const type=response.headers.get('content-type')??'';type Result={deliveryStatus?:string;suggestion?:TripSuggestion;error?:string;code?:string;phase?:string;requestId?:string;savedTrip?:{token:string;expiresAt:string};type?:string};const result=(type.includes('application/x-ndjson')?await readProgress(response):type.includes('application/json')?await response.json():null) as Result|null;if(!response.ok||!result?.suggestion||result.type==='error'){console.warn('Journey generation failed',{code:result?.code,phase:result?.phase,requestId:result?.requestId});throw new Error(result?.code==='AI_LIMIT'?a.capacityError:translate('We could not prepare a suggestion just now. Please try again.'));}showSuggestion(result.suggestion,null);setEmailStatus(result.deliveryStatus);
     if(result.savedTrip?.token){const url=new URL(location.href);url.searchParams.set('trip',result.savedTrip.token);history.replaceState(null,'',url);setSavedLink(url.toString());}else setSavedLink('');
   }
   async function submit(event:SyntheticEvent<HTMLFormElement,SubmitEvent>){

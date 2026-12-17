@@ -29,6 +29,18 @@ test('the brief produces a complete recommendation and carries its exact snapsho
  expect(submitted.preferences).toMatchObject({budgetPerPerson:4500,rooms:1,hotelStyle:'boutique',avoid:'Long bus journeys'});
  const saved=request.suggestion as typeof suggestion;expect(saved.dayPlans).toHaveLength(12);expect(saved.hotelStays.every(s=>s.options.length===1)).toBe(true);expect(saved.dayPlans.every(d=>d.options.length===1)).toBe(true);expect(Object.keys((request.builderChoices as {days:object}).days)).toHaveLength(12);
 });
+test('a saved researched recommendation keeps hotels and places named market visits on the correct date',async({page})=>{
+ const route14=route.map((stop,index)=>({...stop,place:['Thailand - Bangkok','Thailand - Chiang Mai','Thailand - Koh Yao Noi'][index],days:['Days 1–4','Days 5–9','Days 10–14'][index]}));
+ const complete={...suggestion,recommendedDuration:'14 days / 13 nights',route:route14,hotelStays:route14.map((stop,index)=>({...suggestion.hotelStays[index],place:stop.place,options:[{...suggestion.hotelStays[index].options[0],name:['Bangkok Marriott Marquis Queen’s Park','De Chai Colonial Hotel & Spa','Cape Kudu Hotel'][index],whyFit:'A five-star property with comfortable rooms, for consultant review.'}]})),dayPlans:Array.from({length:14},(_,index)=>({...suggestion.dayPlans[index%12],day:index+1,place:route14[index<4?0:index<9?1:2].place,options:[{...suggestion.dayPlans[index%12].options[0],id:`fixed-${index}`,name:index===8?'Chiang Mai Sunday Night Market':`Local outing ${index+1}`}]}))};
+ await page.route('**/api/saved-trips/**',r=>r.fulfill({json:{profile:{...profile,durationDays:14,travelStartDate:'2027-02-21',travelEndDate:'2027-03-06'},suggestion:complete}}));
+ await page.goto(`/en/trip-planner/?trip=${token}`);
+ await expect(page.locator('.recommended-hotel h5')).toHaveText(['Bangkok Marriott Marquis Queen’s Park','De Chai Colonial Hotel & Spa','Cape Kudu Hotel']);
+ await expect(page.locator('.recommended-stops h4')).toHaveText(['Bangkok','Chiang Mai','Koh Yao Noi']);
+ await expect(page.locator('[data-recommended-day="8"]')).toContainText('Chiang Mai Sunday Night Market');
+ await expect(page.locator('[data-recommended-day="8"]')).toContainText('Feb 28');
+ await expect(page.locator('[data-recommended-day="9"]')).toContainText('Local outing 8');
+ await expect(page.locator('[data-recommendation-review]')).toContainText('Your consultant will review');
+});
 test('email recipients request their priced offer with one click and no repeated questionnaire',async({page})=>{
  let requests=0,payload:Record<string,unknown>={};const delivery={name:'Test Traveller',email:'test@example.invalid',consent:true};
  await page.route('**/api/saved-trips/**',r=>r.fulfill({json:{profile:{...profile,delivery},suggestion}}));

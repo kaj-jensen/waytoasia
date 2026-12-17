@@ -2,8 +2,8 @@ import {hotelOptionMatchesBudget,type SuggestedDayOption,type SuggestedHotelOpti
 import {routeStopCoordinates} from './routeCoordinates';
 import {journeyCopy} from '../content/journeyCopy';
 
-export const baseName=(place:string)=>place.includes(':')?place.split(':').at(-1)!.trim():place.replace(/\b(?:Thailand|Vietnam|Indonesia|China|Japan|South Korea|Korea|Taiwan)\b,?\s*/gi,'').replace(/^[,\s]+|[,\s]+$/g,'');
-const key=(value:string)=>baseName(value).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export const baseName=(place:string)=>place.includes(':')?place.split(':').at(-1)!.trim():place.replace(/\b(?:Thailand|Vietnam|Indonesia|China|Japan|South Korea|Korea|Taiwan)\b,?\s*/gi,'').replace(/^[,\s—–-]+|[,\s—–-]+$/g,'');
+const key=(value:string)=>baseName(value).replace(/\([^)]*\)/g,' ').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const range=(stop:SuggestedRouteStop)=>{const n=stop.days.match(/\d+/g)?.map(Number)??[];return {start:n[0]??0,end:n[1]??n[0]??0}};
 export const sameBase=(a:string,b:string)=>Boolean(key(a)&&key(a)===key(b));
 const islands=['Koh Yao Noi','Koh Yao Yai','Koh Samui','Koh Phangan','Koh Tao'];
@@ -25,7 +25,10 @@ export function buildJourneyRecommendation(suggestion:TripSuggestion,profile:Rec
  const budget=(profile.budget||'comfort') as TripPlannerBudget;
  const stays=suggestion.route.map((stop,index)=>{
   const stay=suggestion.hotelStays?.find(s=>sameBase(s.place,stop.place));
-  const hotel=stay?.options.find(o=>hotelOptionMatchesBudget(o,budget)&&o.supplierQuote?.mode!=='sandbox'&&o.verification!=='unverified'&&hotelFitsBase(o,stop.place));
+  const eligible=stay?.options.filter(o=>o.supplierQuote?.mode!=='sandbox'&&o.verification!=='unverified'&&hotelFitsBase(o,stop.place))??[];
+  // Comfort is a target, not live room pricing. Keep a sourced property visible
+  // when a conservative brand-tier heuristic needs a consultant's judgement.
+  const hotel=eligible.find(o=>hotelOptionMatchesBudget(o,budget))??eligible[0];
   const {start,end}=range(stop);
   return {place:stop.place,nights:Math.max(0,end-start+1-(index===suggestion.route.length-1?1:0)),hotel};
  });
@@ -49,6 +52,23 @@ export function buildJourneyRecommendation(suggestion:TripSuggestion,profile:Rec
   const selected=stop.transferOptions?.find(option=>option.id===connection.optionId);
   return {...stop,onwardTravel:connection.description,transferOptions:selected?[selected]:[]};
  });
+ // Keep recurring visits on their weekday, swapping only flexible days in the same base.
+ const dayPlans=(suggestion.dayPlans??[]).map(day=>({...day,options:[...day.options]}));
+ const startDate=typeof profile.travelStartDate==='string'?new Date(profile.travelStartDate+'T12:00:00Z'):null;
+ if(startDate&&Number.isFinite(startDate.getTime())&&new Set(dayPlans.map(day=>day.day)).size===duration){
+  const weekday=(day:number)=>(startDate.getUTCDay()+day-1)%7;
+  const fixedWeekday=(name:string)=>{
+   const normalized=name.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
+   return ['sunday|domingo|domenica|dimanche|zondag|vasarnap|sondag|søndag','monday|lunes|lunedi|lundi|maandag|hetfo|mandag','tuesday|martes|martedi|mardi|dinsdag|kedd|tirsdag|tisdag','wednesday|miercoles|mercoledi|mercredi|woensdag|szerda|onsdag','thursday|jueves|giovedi|jeudi|donderdag|csutortok|torsdag','friday|viernes|venerdi|vendredi|vrijdag|pentek|fredag','saturday|sabado|sabato|samedi|zaterdag|szombat|lørdag|lordag'].findIndex(words=>new RegExp(`\\b(?:${words})\\b`,'i').test(normalized));
+  };
+  const regular=(day:number)=>day>1&&day<duration&&!suggestion.route.slice(1).some(stop=>range(stop).start===day);
+  for(const day of dayPlans){
+   const required=fixedWeekday(day.options[0]?.name??'');
+   if(required<0||required===weekday(day.day)||!regular(day.day))continue;
+   const target=dayPlans.filter(other=>sameBase(other.place,day.place)&&regular(other.day)&&weekday(other.day)===required&&fixedWeekday(other.options[0]?.name??'')<0).sort((a,b)=>Math.abs(a.day-day.day)-Math.abs(b.day-day.day))[0];
+   if(target)[day.options,target.options]=[target.options,day.options];
+  }
+ }
  const used=new Set<string>();let cookingDays=0;
  const days=Array.from({length:duration},(_,i):JourneyDay=>{
   const day=i+1,stopIndex=suggestion.route.findIndex(stop=>{const r=range(stop);return day>=r.start&&day<=r.end}),stop=suggestion.route[stopIndex];
@@ -56,14 +76,14 @@ export function buildJourneyRecommendation(suggestion:TripSuggestion,profile:Rec
   if(day===1)return {day,place,kind:'arrival'};
   if(day===duration)return {day,place,kind:'departure'};
   if(stopIndex>0&&day===range(stop).start)return {day,place,kind:'travel',connection:connections[stopIndex-1]};
-  const candidates=(suggestion.dayPlans??[]).filter(p=>p.day===day&&sameBase(p.place,place)).flatMap(p=>p.options).filter(o=>!o.supplierProductId&&!used.has(key(o.name)));
+  const candidates=dayPlans.filter(p=>p.day===day&&sameBase(p.place,place)).flatMap(p=>p.options).filter(o=>!o.supplierProductId&&!used.has(key(o.name)));
   // Prefer the model's recommended choice. Repeated experiences never become separate days.
   const cooking=(o:SuggestedDayOption)=>/cooking|cookery|culinary class/i.test(o.name);
   const option=(cookingDays>=2?candidates.find(o=>!cooking(o)):undefined)??candidates[0];if(option){used.add(key(option.name));if(cooking(option))cookingDays++}
   return {day,place,kind:option?'experience':'review',...(option?{option}:{})};
  });
  const choices={hotels:Object.fromEntries(stays.flatMap((s,i)=>s.hotel?[[`stay-${i}`,s.hotel.id]]:[])),hotelNotes:{},days:Object.fromEntries(days.flatMap(d=>d.option?[[`day-${d.day}`,d.option.id]]:[])),dayNotes:{},transfers:Object.fromEntries(route.flatMap((s,i)=>s.transferOptions?.[0]?[[`transfer-${i}`,s.transferOptions[0].id]]:[])),...(suggestion.flightPlanning?.status==='search-results'&&suggestion.flightPlanning.offers[0]?.source==='serpapi-google-flights'?{flightItinerary:suggestion.flightPlanning.offers[0]}:{})};
- return {route,stays,days,connections,choices,needsReview:stays.some(s=>s.nights>0&&!s.hotel)||days.some(d=>d.kind==='review')||connections.some(c=>c.review)};
+ return {route,stays,days,connections,choices,needsReview:stays.some(s=>s.nights>0&&(!s.hotel||!hotelOptionMatchesBudget(s.hotel,budget)))||days.some(d=>d.kind==='review')||connections.some(c=>c.review)};
 }
 
 /** The consultant receives exactly the recommendation the traveller reviewed. */
