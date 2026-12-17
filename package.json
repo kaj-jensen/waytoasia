@@ -11,6 +11,7 @@
     "typecheck": "astro check",
     "test": "npm run build && playwright test",
     "test:smoke": "playwright test",
+    "test:mobile": "playwright test --config=playwright.mobile.config.ts",
     "test:trip-planner": "node --import tsx --test tests/citations.test.ts tests/catalogue-ranking.test.ts tests/saved-trips.test.ts tests/stop-research.test.ts tests/map-geometry.test.ts tests/trip-planner.test.ts tests/journey-recommendation.test.ts",
     "test:suppliers": "node --import tsx --test tests/supplier-contracts.test.ts",
     "test:proposal": "node --import tsx --test tests/proposal-portal.test.ts tests/proposal-response.test.ts tests/trip-enquiry.test.ts tests/proposal-map.test.ts tests/proposal-access.test.ts",

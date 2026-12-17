@@ -2,7 +2,7 @@ import type {D1Database} from '@cloudflare/workers-types';
 import type {SuggestedRouteStop,TravellerResearchSource,TripPlannerBudget} from '../../src/lib/tripPlanner';
 
 /**
- * Per-stop research for the Journey Designer. After the core route exists, each overnight
+ * Per-stop research for the Trip Planner. After the core route exists, each overnight
  * base gets its own hotel search and its own experience search, instead of two generic
  * searches for the whole trip. Results are cached in D1 so popular bases (Tokyo, Kyoto,
  * Hanoi…) cost nothing for a week.

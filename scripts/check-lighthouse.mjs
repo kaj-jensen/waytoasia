@@ -31,8 +31,17 @@ try{
  await mkdir('.lighthouseci',{recursive:true});
  for(const [index,original] of config.ci.collect.url.entries()){
   const url=new URL(original);url.hostname='127.0.0.1';url.port=String(port);
-  const result=await lighthouse(url.href,{port:chrome.port,output:'json',onlyCategories:['performance','accessibility','seo'],logLevel:'error'});
-  if(!result||result.lhr.runtimeError)throw new Error('Lighthouse did not complete: '+JSON.stringify(result?.lhr.runtimeError));
+  // Retain Lighthouse CI's three collections and representative median run.
+  // A single cold-browser sample made the replacement runner unnecessarily flaky.
+  const samples=[];
+  for(let run=0;run<(config.ci.collect.numberOfRuns??3);run++){
+   const sample=await lighthouse(url.href,{port:chrome.port,output:'json',onlyCategories:['performance','accessibility','seo'],logLevel:'error'});
+   if(!sample||sample.lhr.runtimeError)throw new Error('Lighthouse did not complete: '+JSON.stringify(sample?.lhr.runtimeError));
+   await import('node:fs/promises').then(fs=>fs.writeFile(`.lighthouseci/report-${index}-run-${run+1}.json`,sample.report));
+   console.log(`SAMPLE ${url.pathname} ${run+1}: performance=${sample.lhr.categories.performance.score}`);
+   samples.push(sample);
+  }
+  const result=samples.sort((a,b)=>a.lhr.categories.performance.score-b.lhr.categories.performance.score)[Math.floor(samples.length/2)];
   await import('node:fs/promises').then(fs=>fs.writeFile(`.lighthouseci/report-${index}.json`,result.report));
   console.log(`METRICS ${url.pathname} ${JSON.stringify(Object.fromEntries(['first-contentful-paint','speed-index','largest-contentful-paint','total-blocking-time'].map(id=>[id,result.lhr.audits[id]?.numericValue])))}`);
   for(const [name,[severity,threshold]] of Object.entries(config.ci.assert.assertions)){

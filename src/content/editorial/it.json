@@ -283,8 +283,8 @@
   "decisions made": "scelte effettuate",
   "Your selected journey": "Il viaggio che hai scelto",
   "Not decided yet": "Non ancora deciso",
-  "Journey Designer · make it yours": "Journey Designer · rendilo tuo",
-  "Journey Designer · refine": "Journey Designer · perfeziona il piano",
+  "Trip Planner · make it yours": "Pianificatore di viaggi · rendilo tuo",
+  "Trip Planner · refine": "Pianificatore di viaggi · perfeziona il piano",
   "Way to Asia · Consultant handoff": "Way to Asia · invio al consulente",
   "Your {count} hotel and day decisions": "Le tue {count} scelte di hotel e programmi giornalieri",
   "Day {day}": "Giorno {day}",
@@ -303,7 +303,7 @@
   "History": "Storia",
   "Private studio visit with a local maker": "Visita in studio privato con un artigiano locale",
   "A balanced stay might give one day to the city, another to a temple and a craft visit, and leave an evening for northern food. Resist turning every hour into a booked activity. Chiang Mai’s appeal is the conversation between those experiences: gold and timber, a busy table and a shaded courtyard, a remarkable place and the people whose everyday lives give it character.": "Un soggiorno equilibrato potrebbe dedicare un giorno alla città, un altro alla visita di un tempio e di un laboratorio artigianale, e lasciare una serata dedicata alla cucina del nord. Resisti a trasformare ogni ora in un'attività prenotata. Il fascino di Chiang Mai sta nelil dialogo tra queste esperienze: oro e legno, un tavolo affollato e un cortile ombreggiato, un luogo straordinario e le persone la cui vita quotidiana gli conferisce carattere.",
-  "Journey Designer · working": "Journey Designer · il tuo viaggio prende forma",
+  "Trip Planner · working": "Pianificatore di viaggi · il tuo viaggio prende forma",
   "How Way to Asia handles travel enquiries and client communications.": "Come Way to Asia gestisce le richieste di viaggio e le comunicazioni con i clienti.",
   "Updated 4 October 2026.": "Aggiornato il 4 ottobre 2026.",
   "Enquiries and communications": "Richieste e comunicazioni",
@@ -313,7 +313,7 @@
   "contact page": "pagina di contatto",
   "When you contact Way to Asia or request a journey, we use your contact details, travel requirements and messages to prepare proposals, answer your questions and manage your travel request. Please avoid including sensitive documents or financial information in an enquiry.": "Quando contatti Way to Asia o richiedi un viaggio, utilizziamo i tuoi recapiti, le esigenze di viaggio e i messaggi per preparare proposte, rispondere alle domande e gestire la richiesta. Evita di includere documenti sensibili o informazioni finanziarie in una richiesta.",
   "We keep enquiry details, proposals, client responses and relevant communications in a private staff dashboard. Authorized staff may add internal notes, assignments and follow-up dates. Staff access is restricted and administrative changes are logged.": "Conserviamo i dati delle richieste, le proposte, le risposte dei clienti e le comunicazioni pertinenti in un pannello privato per il personale. Il personale autorizzato può aggiungere note interne, assegnazioni e date di follow-up. L’accesso è limitato e le modifiche amministrative sono registrate.",
-  "Cloudflare hosts our website and enquiry database. Resend handles enquiry notifications and proposal emails. Journey Designer also uses OpenAI and travel research or supplier services to prepare your requested itinerary. Relevant information is processed by these providers to deliver those services; processing may involve international transfers. Private staff notes are not submitted to itinerary-generation services.": "Cloudflare ospita il sito web e il database delle richieste. Resend gestisce le notifiche delle richieste e le e-mail con le proposte. Journey Designer utilizza anche OpenAI e servizi di ricerca di viaggio o dei fornitori per preparare l’itinerario richiesto. Questi fornitori trattano le informazioni pertinenti per erogare i servizi; il trattamento può comportare trasferimenti internazionali. Le note private del personale non vengono inviate ai servizi che generano itinerari.",
+  "Cloudflare hosts our website and enquiry database. Resend handles enquiry notifications and proposal emails. Trip Planner also uses OpenAI and travel research or supplier services to prepare your requested itinerary. Relevant information is processed by these providers to deliver those services; processing may involve international transfers. Private staff notes are not submitted to itinerary-generation services.": "Cloudflare ospita il sito web e il database delle richieste. Resend gestisce le notifiche delle richieste e le e-mail con le proposte. Pianificatore di viaggi utilizza anche OpenAI e servizi di ricerca di viaggio o dei fornitori per preparare l’itinerario richiesto. Questi fornitori trattano le informazioni pertinenti per erogare i servizi; il trattamento può comportare trasferimenti internazionali. Le note private del personale non vengono inviate ai servizi che generano itinerari.",
   "You can ask about your information, request a correction, obtain a copy or request deletion by contacting us through the": "Puoi chiedere informazioni sui tuoi dati, richiedere una correzione, ottenere una copia o chiederne la cancellazione contattandoci tramite la",
   ". We review requests and any applicable obligations before completing deletion. Provider records and recovery backups may require separate handling. We keep information for handling enquiries, providing requested services and meeting applicable record-keeping obligations.": ". Esaminiamo le richieste e gli eventuali obblighi applicabili prima di completare la cancellazione. I dati presso i fornitori e le copie di ripristino possono richiedere una gestione separata. Conserviamo le informazioni per gestire le richieste, fornire i servizi richiesti e rispettare gli obblighi applicabili di conservazione dei documenti.",
   "Optional website analytics only run after you accept analytics cookies. You can change your choice through the website cookie controls. The private dashboard does not include analytics.": "Le statistiche facoltative del sito si attivano solo dopo che accetti i cookie statistici. Puoi modificare la scelta tramite i controlli dei cookie del sito. Il pannello privato non include strumenti statistici.",
@@ -384,5 +384,6 @@
   "Gyeongbokgung": "Gyeongbokgung",
   "Korean food": "Cucina coreana",
   "Gwangjang Market, Seoul": "Mercato di Gwangjang, Seoul",
-  "Jeju": "Jeju"
+  "Jeju": "Jeju",
+  "Trip Planner": "Pianificatore di viaggi"
 }

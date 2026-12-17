@@ -1,5 +1,5 @@
 /**
- * Map geometry shared by the tour map and the Journey Designer map.
+ * Map geometry shared by the tour map and the Trip Planner map.
  * Lines are indicative: flights follow a lifted great-circle arc, surface legs a gentle
  * curve. Neither is a surveyed track; the curve only keeps legs readable and distinct.
  */

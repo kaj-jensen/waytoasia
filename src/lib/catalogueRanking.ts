@@ -3,7 +3,7 @@ import {photoSize} from './photoSize';
 import type {TripPlannerInterest,TripPlannerRequest} from './tripPlanner';
 
 /**
- * Deterministic catalogue pre-ranking for the Journey Designer.
+ * Deterministic catalogue pre-ranking for the Trip Planner.
  *
  * The model used to pick catalogue slugs on its own, which made the match
  * depend on prompt luck. We score every Way to Asia journey in code by

@@ -481,8 +481,8 @@
   "decisions made": "meghozott döntés",
   "Your selected journey": "Az Ön által választott utazás",
   "Not decided yet": "Még nem döntöttem",
-  "Journey Designer · make it yours": "Journey Designer · személyre szabva",
-  "Journey Designer · refine": "Journey Designer · a terv finomítása",
+  "Trip Planner · make it yours": "Utazástervező · személyre szabva",
+  "Trip Planner · refine": "Utazástervező · a terv finomítása",
   "Way to Asia · Consultant handoff": "Way to Asia · továbbítás a tanácsadónak",
   "Your {count} hotel and day decisions": "Az Ön {count} döntése a szállodákról és napi programokról",
   "Day {day}": "{day}. nap",
@@ -499,7 +499,7 @@
   "Luxury": "Luxus",
   "Culinary": "Gasztronómia",
   "History": "Történelem",
-  "Journey Designer · working": "Journey Designer · az utazás összeállítása",
+  "Trip Planner · working": "Utazástervező · az utazás összeállítása",
   "How Way to Asia handles travel enquiries and client communications.": "Hogyan kezeli a Way to Asia az utazási érdeklődéseket és az ügyfelekkel folytatott kommunikációt.",
   "Updated 4 October 2026.": "Frissítve: 2026. október 4.",
   "Enquiries and communications": "Érdeklődések és kommunikáció",
@@ -509,7 +509,7 @@
   "contact page": "kapcsolatfelvételi oldal",
   "When you contact Way to Asia or request a journey, we use your contact details, travel requirements and messages to prepare proposals, answer your questions and manage your travel request. Please avoid including sensitive documents or financial information in an enquiry.": "Amikor kapcsolatba lép a Way to Asia csapatával vagy utazást kér, elérhetőségeit, utazási igényeit és üzeneteit ajánlatok elkészítésére, kérdései megválaszolására és utazási kérésének kezelésére használjuk. Kérjük, érdeklődésében ne küldjön érzékeny dokumentumokat vagy pénzügyi adatokat.",
   "We keep enquiry details, proposals, client responses and relevant communications in a private staff dashboard. Authorized staff may add internal notes, assignments and follow-up dates. Staff access is restricted and administrative changes are logged.": "Az érdeklődések adatait, az ajánlatokat, az ügyfelek válaszait és a kapcsolódó kommunikációt egy privát munkatársi felületen tároljuk. Az arra jogosult munkatársak belső jegyzeteket, feladatkiosztásokat és utánkövetési időpontokat adhatnak hozzá. A hozzáférés korlátozott, az adminisztratív változtatásokat naplózzuk.",
-  "Cloudflare hosts our website and enquiry database. Resend handles enquiry notifications and proposal emails. Journey Designer also uses OpenAI and travel research or supplier services to prepare your requested itinerary. Relevant information is processed by these providers to deliver those services; processing may involve international transfers. Private staff notes are not submitted to itinerary-generation services.": "A Cloudflare biztosítja weboldalunk és az érdeklődéseket tároló adatbázis tárhelyét. A Resend kezeli az érdeklődésekről szóló értesítéseket és az ajánlatokat tartalmazó e-maileket. A Journey Designer az OpenAI, valamint utazási kutatási és beszállítói szolgáltatások segítségével készíti el a kért útitervet. Ezek a szolgáltatók a szolgáltatás nyújtásához szükséges adatokat kezelik; ez nemzetközi adattovábbítással is járhat. A munkatársak privát jegyzeteit nem továbbítjuk az útitervet készítő szolgáltatásoknak.",
+  "Cloudflare hosts our website and enquiry database. Resend handles enquiry notifications and proposal emails. Trip Planner also uses OpenAI and travel research or supplier services to prepare your requested itinerary. Relevant information is processed by these providers to deliver those services; processing may involve international transfers. Private staff notes are not submitted to itinerary-generation services.": "A Cloudflare biztosítja weboldalunk és az érdeklődéseket tároló adatbázis tárhelyét. A Resend kezeli az érdeklődésekről szóló értesítéseket és az ajánlatokat tartalmazó e-maileket. A Utazástervező az OpenAI, valamint utazási kutatási és beszállítói szolgáltatások segítségével készíti el a kért útitervet. Ezek a szolgáltatók a szolgáltatás nyújtásához szükséges adatokat kezelik; ez nemzetközi adattovábbítással is járhat. A munkatársak privát jegyzeteit nem továbbítjuk az útitervet készítő szolgáltatásoknak.",
   "You can ask about your information, request a correction, obtain a copy or request deletion by contacting us through the": "Adatairól tájékoztatást, helyesbítést, másolatot vagy törlést kérhet, ha kapcsolatba lép velünk a",
   ". We review requests and any applicable obligations before completing deletion. Provider records and recovery backups may require separate handling. We keep information for handling enquiries, providing requested services and meeting applicable record-keeping obligations.": "segítségével. A törlés előtt megvizsgáljuk a kérelmet és az alkalmazandó kötelezettségeket. A szolgáltatóknál tárolt adatok és a helyreállítási biztonsági másolatok külön kezelést igényelhetnek. Az adatokat az érdeklődések kezeléséhez, a kért szolgáltatások nyújtásához és az alkalmazandó megőrzési kötelezettségek teljesítéséhez őrizzük meg.",
   "Optional website analytics only run after you accept analytics cookies. You can change your choice through the website cookie controls. The private dashboard does not include analytics.": "A weboldal opcionális statisztikai mérése csak a statisztikai sütik elfogadása után indul el. Választását a weboldal sütibeállításaiban módosíthatja. A privát munkatársi felületen nincs statisztikai mérés.",
@@ -580,5 +580,6 @@
   "Gyeongbokgung": "Gyeongbokgung",
   "Korean food": "Koreai ételek",
   "Gwangjang Market, Seoul": "Gwangjang piac, Szöul",
-  "Jeju": "Jeju"
+  "Jeju": "Jeju",
+  "Trip Planner": "Utazástervező"
 }
