@@ -183,7 +183,9 @@ test('builds long researched itineraries in parallel day batches',async()=>{
   const body=await response.json() as {suggestion:{dayPlans:Array<{options:Array<{sources:Array<{url:string}>}>}>;hotelStays:Array<{options:Array<{sources:Array<{url:string}>}>}>;priceEstimate:{totalLow:number;totalHigh:number;sourceDomains:string[]}}};
   assert.equal(body.suggestion.dayPlans.length,16);
   assert.equal(body.suggestion.hotelStays.length,5);
-  assert.ok(body.suggestion.dayPlans.every(day=>day.options.every(option=>option.sources.length===1&&!option.sources[0].url.includes('invented.example'))));
+  // Invented citations are dropped, and no unrelated research page is substituted for them.
+  assert.ok(body.suggestion.dayPlans.every(day=>day.options.every(option=>!option.sources.some(item=>item.url.includes('invented.example')))));
+  assert.ok(body.suggestion.dayPlans.every(day=>day.options[0].sources.length===0&&day.options[1].sources.length===1&&day.options[1].sources[0].url===sourceTwo));
   assert.ok(body.suggestion.hotelStays.every(stay=>stay.options.every(option=>option.sources[0].url===source)));
   assert.equal(body.suggestion.priceEstimate.totalLow,4850);
   assert.equal(body.suggestion.priceEstimate.totalHigh,6250);
