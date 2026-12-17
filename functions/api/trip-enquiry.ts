@@ -1,3 +1,6 @@
+import {loadTrip,hashTripToken,validTripToken} from '../_lib/saved-trips';
+import {materializeRecommendation} from '../../src/lib/journeyRecommendation';
+import type {TripSuggestion} from '../../src/lib/tripPlanner';
 import {isCaptchaSolverAd} from '../_lib/enquiry-spam';
 import {sendLogged} from '../_lib/dashboard-email';
 import {captureEnquiry,readBytes} from '../_lib/dashboard';
@@ -38,7 +41,20 @@ export const onRequestPost=async({request,env}:PagesContext):Promise<Response>=>
   if (isCaptchaSolverAd(message)) return json({error:'Please check your enquiry details.'},422);
   const consent=input.consent===true;
   const locale=/^(en|es|it|fr|nl|hu|sv|da|no)$/.test(clean(input.locale,5))?clean(input.locale,5):'en';
-  const suggestion=input.suggestion&&typeof input.suggestion==='object'?input.suggestion as Record<string,unknown>:{},profile=input.profile&&typeof input.profile==='object'?input.profile as Record<string,unknown>:{},builderChoices=input.builderChoices&&typeof input.builderChoices==='object'?input.builderChoices as Record<string,unknown>:{};
+  let suggestion=input.suggestion&&typeof input.suggestion==='object'?input.suggestion as Record<string,unknown>:{};let profile=input.profile&&typeof input.profile==='object'?input.profile as Record<string,unknown>:{};let builderChoices=input.builderChoices&&typeof input.builderChoices==='object'?input.builderChoices as Record<string,unknown>:{};
+  const tripToken=clean(input.savedTripToken,60);
+  let requestId='';
+  if(tripToken){
+    if(!validTripToken(tripToken))return json({error:'Invalid saved journey.'},400);
+    const saved=await loadTrip(env,tripToken);
+    if(!saved)return json({error:'This saved trip has expired or the link is not valid.'},404);
+    profile=saved.profile;
+    const recommendation=materializeRecommendation(saved.suggestion as unknown as TripSuggestion,profile,locale);
+    suggestion=recommendation.suggestion as unknown as Record<string,unknown>;builderChoices=recommendation.choices;
+    requestId=`journey-${await hashTripToken(tripToken)}`;
+    const existing=await env.PROPOSALS_DB?.prepare('SELECT id FROM proposals WHERE id=?').bind(requestId).first();
+    if(existing)return json({ok:true,alreadyRequested:true});
+  }
   const title=clean(suggestion.title,180),summary=clean(suggestion.summary,1200);
   const route=Array.isArray(suggestion.route)?suggestion.route.slice(0,8).filter(item=>{
     if(!item||typeof item!=='object')return false;
@@ -50,7 +66,7 @@ export const onRequestPost=async({request,env}:PagesContext):Promise<Response>=>
 
   const [publicToken,manageToken]=[randomToken(),randomToken()];
   const [tokenHash,manageTokenHash]=await Promise.all([hashToken(publicToken),hashToken(manageToken)]);
-  const id=crypto.randomUUID(),now=new Date(),expires=new Date(now.getTime()+60*24*60*60*1000);
+  const id=requestId||crypto.randomUUID(),now=new Date(),expires=new Date(now.getTime()+60*24*60*60*1000);
   const payload:StoredProposalPayload={traveller:{name,email,phone,message},profile,suggestion:{...suggestion,title,summary,route},builderChoices};
   const row:ProposalRow={id,token_hash:tokenHash,manage_token_hash:manageTokenHash,traveller_name:name,traveller_email:email,locale,title,summary,estimated_price:planningEstimateLabel(suggestion,locale),consultant_note:'',payload_json:JSON.stringify(payload),status:'new',traveller_response:'',created_at:now.toISOString(),updated_at:now.toISOString(),expires_at:expires.toISOString(),revoked_at:null};
 
@@ -63,6 +79,8 @@ export const onRequestPost=async({request,env}:PagesContext):Promise<Response>=>
       reference=enquiry.reference;enquiryId=enquiry.id;
     }else await insert.run();
   }catch{
+    // The unique proposal id makes double clicks and concurrent retries safe.
+    try{if(requestId&&await env.PROPOSALS_DB.prepare('SELECT id FROM proposals WHERE id=?').bind(requestId).first())return json({ok:true,alreadyRequested:true})}catch{/* Preserve the original storage failure. */}
     console.error('Proposal storage failed');
     return json({error:'We could not save the proposal just now. Please try again.'},502);
   }

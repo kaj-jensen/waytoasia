@@ -1,4 +1,4 @@
-import type {FlightSegment} from './duffel';
+import type {FlightSegment} from './flight-itinerary';
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const text=(v:unknown)=>typeof v==='string'?v.slice(0,160):'';
 const localTime=(v:unknown)=>{const s=text(v);if(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s))return '';const t=s.replace(' ','T')+':00';return Number.isNaN(Date.parse(t))?'':t;};

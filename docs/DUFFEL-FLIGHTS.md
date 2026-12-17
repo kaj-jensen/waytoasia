@@ -1,5 +1,7 @@
 # Flight itinerary testing
 
+> Retired in December 2026. Kaj requested removal of test suppliers. The setup and integration instructions below are historical records and must not be followed. Current behaviour is documented in [Journey Designer](trip-suggestion-agent.md). Only internet research is used for customer recommendations.
+
 Staff dashboard enquiries include a Flight itinerary section for administrators and Sales. Use **Try sample itinerary** without a provider account, or search Duffel after configuring a test token. Choose **This enquiry only** or **Enquiry and current proposal**, then save an itinerary. Proposal saves create a draft version, preserve previous snapshots and update the existing customer link immediately. Saved schedules stay attached even after a provider offer expires. Removal uses the same destination selector.
 
 Flight searches support one-way and return journeys, adult counts and cabin class. Each connection is retained as a separate segment, with local departure/arrival times and marketing flight numbers. Children and multi-city searches are not yet supported. No booking, payment, order creation or flight price is added to the journey price. Every sample/test itinerary is clearly marked unconfirmed in all proposal locales. Test data must not be used as real travel instructions.

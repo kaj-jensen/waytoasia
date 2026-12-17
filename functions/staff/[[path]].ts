@@ -3,7 +3,7 @@ import {customerRecordsGet,customerRecordsPost,openCustomerRecord} from '../_lib
 import {customerApprovedStatus,enquiryStatusSql,displayEnquiryStatus} from '../_lib/enquiry-status';
 import {tours} from '../../src/content/data';
 import {financeGet,financePost,financePermissions} from '../_lib/finance-api';
-import {sampleFlight,FlightError} from '../_lib/duffel';
+import {FlightError} from '../_lib/flight-itinerary';
 import {authenticate,requireAdmin,requireEditor,requireProposalEditor,permissions,json,privateHeaders,statuses,audit,auditStatement,activityStatement,captureEnquiry,safeUrl,readBytes,type DashboardEnv,type Staff} from '../_lib/dashboard';
 import {clean,parseStoredPayload,type ProposalRow} from '../_lib/proposals';
 import {renderDashboard} from '../_lib/dashboard-view';
@@ -116,8 +116,8 @@ async function post(path:string,input:Record<string,unknown>,env:DashboardEnv,st
   if(enquiry!.email.endsWith('@anonymized.invalid')&&['note','call','proposal','flights-search','flights-save','flights-remove'].includes(action||''))fail('Customer identity has been removed. Create a new enquiry before adding personal content.',409);
   if(action?.startsWith('flights-')){
     requireProposalEditor(staff);
-    if(action==='flights-search')return json({offers:input.sample===true?[sampleFlight()]:await searchStaffFlights(env.SERPAPI_API_KEY,id,input)});
-    const flight=action==='flights-remove'?null:input.offerId==='sample'?sampleFlight():await selectedStaffFlight(env.SERPAPI_API_KEY,id,input.selection);
+    if(action==='flights-search')return json({offers:await searchStaffFlights(env.SERPAPI_API_KEY,id,input)});
+    const flight=action==='flights-remove'?null:await selectedStaffFlight(env.SERPAPI_API_KEY,id,input.selection);
     const requirements=JSON.parse(enquiry!.requirements_json||'{}');
     if(flight)requirements.flightItinerary=flight;else delete requirements.flightItinerary;
     const statements=[db.prepare('UPDATE enquiries SET requirements_json=?,updated_at=? WHERE id=?').bind(JSON.stringify(requirements),now,id)];

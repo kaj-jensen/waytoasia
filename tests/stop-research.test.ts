@@ -24,7 +24,7 @@ test('turns route chapters into distinct searchable overnight bases',()=>{
   const bases=overnightBases([stop('Japan: Tokyo'),stop('Japan: Kyoto'),stop('Japan: Tokyo')]);
   assert.deepEqual(bases.map(base=>base.label),['Tokyo, Japan','Kyoto, Japan']);
   assert.equal(hotelCacheKey(bases[0],'unsure'),'hotels:tokyo-japan:comfort');
-  assert.equal(experienceCacheKey(bases[0],['nature','food']),'experiences:tokyo-japan:food+nature');
+  assert.equal(experienceCacheKey(bases[0],['nature','food']),'experiences:v2:tokyo-japan:food+nature');
 });
 
 test('runs one hotel and one experience search per base, in parallel, then serves them from cache for 7 days',async()=>{
@@ -69,7 +69,7 @@ test('never caches failed or empty searches, and works without D1',async()=>{
   const db=memoryDb();
   const route=[stop('Thailand: Chiang Mai'),stop('Thailand: Bangkok')];
   const result=await researchRouteStops({route,budget:'value',interests:[],search:async query=>{if(query.startsWith('Bangkok'))throw new Error('timeout');return query.includes('hotels')?[]:[source('https://www.viator.com/chiang-mai')]},db:db as never});
-  assert.deepEqual([...db.rows.keys()],['experiences:chiang-mai-thailand:general']);
+  assert.deepEqual([...db.rows.keys()],['experiences:v2:chiang-mai-thailand:general']);
   assert.equal(result.hotelSources.length,0);
   assert.equal(result.experienceSources.length,1);
   const noDb=await researchRouteStops({route,budget:'value',interests:[],search:async()=>[source('https://www.viator.com/x')]});

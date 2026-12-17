@@ -1,5 +1,7 @@
 # Supplier integration options
 
+> Retired in December 2026. Kaj requested removal of test suppliers. The setup and integration instructions below are historical records and must not be followed. Current behaviour is documented in [Journey Designer](trip-suggestion-agent.md). Only internet research is used for customer recommendations.
+
 Research checked against official supplier documentation on 24 September 2026.
 
 ## Recommendation

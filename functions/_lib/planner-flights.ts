@@ -1,7 +1,7 @@
 import {searchSerpFlights} from './serpapi-flights';
 import {routeGateway,airportLabel,type AirportStop} from './airport-routing';
-import type {FlightItinerary} from './duffel';
-export interface PlannerFlights {provider?:'serpapi';status:'not-connected'|'needs-details'|'unavailable'|'test-results'|'search-results';offers:FlightItinerary[];issues?:string[];transfers?:Array<{place:string;airport:string;airportName?:string}>}
+import type {FlightItinerary} from './flight-itinerary';
+export interface PlannerFlights {provider?:'serpapi';status:'not-connected'|'needs-details'|'unavailable'|'search-results';offers:FlightItinerary[];issues?:string[];transfers?:Array<{place:string;airport:string;airportName?:string}>}
 // Explicit airport aliases only. Ambiguous city names are left for the traveller to clarify.
 const airports:Record<string,string>={copenhagen:'CPH',københavn:'CPH',oslo:'OSL',helsinki:'HEL',amsterdam:'AMS',frankfurt:'FRA',zurich:'ZRH',zürich:'ZRH',vienna:'VIE',wien:'VIE',budapest:'BUD',bangkok:'BKK',chiangmai:'CNX',phuket:'HKT',hanoi:'HAN',hochiminhcity:'SGN',saigon:'SGN',danang:'DAD',singapore:'SIN',seoul:'ICN',busan:'PUS',jeju:'CJU',tokyo:'HND',osaka:'KIX',beijing:'PEK',shanghai:'PVG',hongkong:'HKG',bali:'DPS',denpasar:'DPS',jakarta:'CGK',manila:'MNL',kualalumpur:'KUL',taipei:'TPE'};
 export function resolveAirport(value:unknown):string {if(typeof value!=='string')return '';const explicit=value.match(/\(([A-Z]{3})\)/i);if(explicit)return explicit[1].toUpperCase();const name=value.split(':').at(-1)!.trim();const code=name.toUpperCase();if(/^[A-Z]{3}$/.test(code))return code;return airports[name.toLowerCase().replace(/[^\p{L}]/gu,'')]||'';}
@@ -39,7 +39,7 @@ export async function planFlights(serpKey:string|undefined,profile:{departureAir
   const inbound=results.at(-1)!;const home=inbound.status==='fulfilled'?inbound.value:[];
   const out=results.slice(0,-1).flatMap(r=>r.status==='fulfilled'?r.value:[]).filter(s=>s.at(-1)!.arrival.slice(0,10)===profile.travelStartDate);
   if(!out.length||!home.length)console.warn('Flight schedule search returned no complete journey',{searches:results.map(r=>r.status==='fulfilled'?{status:'complete',count:r.value.length}:{status:'failed'}),outboundMatches:out.length,homeboundMatches:home.length});
-  const duration=(s:import('./duffel').FlightSegment[])=>s.reduce((n,v)=>n+Number(v.duration.match(/^PT(\d+)M$/)?.[1]||100000),0);
+  const duration=(s:import('./flight-itinerary').FlightSegment[])=>s.reduce((n,v)=>n+Number(v.duration.match(/^PT(\d+)M$/)?.[1]||100000),0);
   out.sort((a,b)=>a.length-b.length||duration(a)-duration(b));home.sort((a,b)=>a.length-b.length||duration(a)-duration(b));
   const offers:FlightItinerary[]=out.slice(0,2).flatMap((slice,i)=>home.length?[{source:'serpapi-google-flights' as const,offerId:`serpapi-${crypto.randomUUID()}`,retrievedAt:new Date().toISOString(),slices:[slice,home[Math.min(i,home.length-1)]],transfers}]:[]);
   return offers.length?{status:'search-results',provider:'serpapi',offers,transfers}:empty('unavailable');

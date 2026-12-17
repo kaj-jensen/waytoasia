@@ -44,10 +44,10 @@ export const overnightBases=(route:SuggestedRouteStop[]):OvernightBase[]=>{
 };
 
 export const hotelCacheKey=(base:OvernightBase,budget:TripPlannerBudget):string=>`hotels:${base.key}:${budget==='unsure'?'comfort':budget}`;
-export const experienceCacheKey=(base:OvernightBase,interests:string[]):string=>`experiences:${base.key}:${[...interests].map(slug).filter(Boolean).sort().join('+')||'general'}`;
+export const experienceCacheKey=(base:OvernightBase,interests:string[]):string=>`experiences:v2:${base.key}:${[...interests].map(slug).filter(Boolean).sort().join('+')||'general'}`;
 
 export const hotelQuery=(base:OvernightBase,budget:TripPlannerBudget):string=>`${base.label} best well reviewed ${hotelTierForBudget(budget)} hotels spacious rooms room size traveller reviews`;
-export const experienceQuery=(base:OvernightBase,interests:string[]):string=>`${base.label} best ${interests.join(', ')||'culture'} tours excursions markets cooking classes historic sites nature experiences traveller reviews`;
+export const experienceQuery=(base:OvernightBase,interests:string[]):string=>`${base.label} best ${interests.join(', ')||'culture'} varied local experiences excursions guided outings meaningful places practical activities traveller reviews`;
 
 const parseCached=(value:unknown):TravellerResearchSource[]|undefined=>{
   if(typeof value!=='string')return undefined;

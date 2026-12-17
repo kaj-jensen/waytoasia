@@ -1,6 +1,6 @@
 import {SignJWT,jwtVerify} from 'jose';
 import {searchSerpFlights} from './serpapi-flights';
-import {FlightError,type FlightItinerary} from './duffel';
+import {FlightError,type FlightItinerary} from './flight-itinerary';
 const secret=(key:string)=>new TextEncoder().encode(key);
 export async function searchStaffFlights(key:string|undefined,enquiry:string,input:Record<string,unknown>){
  if(!key)throw new FlightError('Configure SERPAPI_API_KEY in Cloudflare to enable flight searches.',503);

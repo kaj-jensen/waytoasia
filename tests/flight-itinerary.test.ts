@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normaliseOffer,sampleFlight,renderFlights} from '../functions/_lib/duffel';
+import {renderFlights} from '../functions/_lib/flight-itinerary';
+import {normaliseOffer,sampleFlight} from './fixtures/flights';
 const offer={id:'off_test',live_mode:false,slices:[{segments:[{origin:{iata_code:'CPH'},destination:{iata_code:'BKK'},departing_at:'2027-02-10T14:00:00',arriving_at:'2027-02-11T06:00:00',marketing_carrier:{name:'Test airline',iata_code:'ZZ'},marketing_carrier_flight_number:'101',duration:'PT10H'}]}]};
-test('rejects live responses and malformed segments; renderer escapes and labels tests',()=>{assert.throws(()=>normaliseOffer({...offer,live_mode:true}),/Only test/);assert.throws(()=>normaliseOffer({...offer,slices:[]}),/incomplete/);const f=sampleFlight();f.slices[0][0].airline='<script>bad</script>';const html=renderFlights(f);assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('not confirmed flights'));assert.ok(renderFlights(f,'da').includes('Flyrejseplan'))});
+test('rejects live responses and malformed segments; renderer escapes and labels tests',()=>{assert.throws(()=>normaliseOffer({...offer,live_mode:true}),/Only test/);assert.throws(()=>normaliseOffer({...offer,slices:[]}),/incomplete/);const f=sampleFlight();f.slices[0][0].airline='<script>bad</script>';const html=renderFlights(f);assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('not a combined fare or confirmed booking'));assert.ok(renderFlights(f,'da').includes('Flyrejseplan'))});
 
 test('readable flight table preserves local clocks and provider airport and cabin details',()=>{
  const f=normaliseOffer({...offer,slices:[{segments:[{...offer.slices[0].segments[0],origin:{iata_code:'CPH',city_name:'Copenhagen',name:'Kastrup'},destination:{iata_code:'BKK',city_name:'Bangkok',name:'Suvarnabhumi'},passengers:[{cabin_class:'business'}]}]}]});
@@ -19,5 +20,5 @@ test('renders every connecting flight, layover and stop within a flight',()=>{
  assert.equal(f.slices[0][1].stops?.length,1);
 });
 test('test offer price is preserved once for the whole itinerary, never invented for missing offers',()=>{
- const f=normaliseOffer({...offer,total_amount:'1234.56',total_currency:'EUR'});assert.equal(f.totalAmount,'1234.56');assert.equal(f.totalCurrency,'EUR');assert.equal(f.source,'duffel-test');assert.equal(normaliseOffer(offer).totalAmount,undefined);
+ const f=normaliseOffer({...offer,total_amount:'1234.56',total_currency:'EUR'});assert.equal(f.totalAmount,'1234.56');assert.equal(f.totalCurrency,'EUR');assert.equal(f.source,'serpapi-google-flights');assert.equal(normaliseOffer(offer).totalAmount,undefined);
 });

@@ -21,7 +21,7 @@ export default function PlannerRouteMap({route,locale,labels}:{route:SuggestedRo
   const fit=(map:LibreMap,points:Point[],animate:boolean)=>{
     if(points.length===1){map.flyTo({center:points[0],zoom:9,duration:animate?900:0});return;}
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
-    map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:{top:55,bottom:55,left:55,right:55},maxZoom:9,duration:animate?900:0});
+    map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:{top:55,bottom:95,left:55,right:70},maxZoom:9,duration:animate?900:0});
   };
 
   useEffect(()=>{
@@ -30,12 +30,16 @@ export default function PlannerRouteMap({route,locale,labels}:{route:SuggestedRo
     let cancelled=false;const markers:LibreMarker[]=[];
     const load=async()=>{
       try{
-        const {Map,NavigationControl,Marker,setWorkerUrl}=await import('maplibre-gl');
+        const {Map,NavigationControl,FullscreenControl,Marker,setWorkerUrl}=await import('maplibre-gl');
         if(cancelled)return;
         setWorkerUrl(workerUrl);
         const map=new Map({container:element,style:basemapStyleUrl,center:stops[0].point,zoom:4,attributionControl:{compact:true},cooperativeGestures:true});
         mapRef.current=map;
+        // Refit the overview after responsive or fullscreen changes; attribution
+        // and navigation controls must not cover the outer route markers.
+        map.on('resize',()=>{setActive(null);fit(map,stops.map(stop=>stop.point),false);});
         map.addControl(new NavigationControl({showCompass:false}),'top-right');
+        map.addControl(new FullscreenControl(),'top-right');
         map.on('error',()=>{if(!element.dataset.ready)setStatus('error');});
         map.on('style.load',()=>{
           styleBasemap(map,locale,stops.map(stop=>stop.label));
