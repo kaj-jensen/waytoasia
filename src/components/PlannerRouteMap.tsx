@@ -38,7 +38,7 @@ export default function PlannerRouteMap({route,locale,labels}:{route:SuggestedRo
         map.addControl(new NavigationControl({showCompass:false}),'top-right');
         map.on('error',()=>{if(!element.dataset.ready)setStatus('error');});
         map.on('style.load',()=>{
-          styleBasemap(map,locale);
+          styleBasemap(map,locale,stops.map(stop=>stop.label));
           addRouteLayers(map,'planner-route',{type:'FeatureCollection',features:legFeatures(legs)});
           const seen=new globalThis.Map<string,number>();
           stops.forEach((stop,i)=>{

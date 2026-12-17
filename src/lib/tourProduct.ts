@@ -7,7 +7,7 @@ import type {Map as LibreMap, GeoJSONSource, Marker as LibreMarker} from 'maplib
 type Point=[number,number];
 const root=document.querySelector<HTMLElement>('.tour-product');
 if(root){
- const config=JSON.parse(root.dataset.mapConfig!) as {legs:{points:Point[];modes:string[]}[];paths:Point[][];points:Point[];stops:{name:string;point:Point;day:number;note:string}[];labels:string[];whole:string;expand:string;collapse:string;open:string;close:string;error:string;show:string;locale:string};
+ const config=JSON.parse(root.dataset.mapConfig!) as {legs:{points:Point[];modes:string[]}[];paths:Point[][];points:Point[];stops:{name:string;point:Point;day:number;note:string}[];labels:string[];whole:string;expand:string;collapse:string;open:string;close:string;error:string;show:string;locale:string;placeNames:string[]};
  const {paths,stops}=config;
  const routeFeatures=legFeatures(config.legs);
  const card=root.querySelector<HTMLElement>('.map-card')!;
@@ -80,7 +80,7 @@ if(root){
    map.on('moveend',()=>{card.dataset.zoom=String(map!.getZoom());});
    map.on('move',separateMarkers);
    map.on('style.load',()=>{
-    styleBasemap(map!,config.locale);
+    styleBasemap(map!,config.locale,[...stops.map(stop=>stop.name),...config.placeNames]);
     addRouteLayers(map!,'whole-route',{type:'FeatureCollection',features:routeFeatures});
     map!.addSource('stop-labels',{type:'geojson',data:{type:'FeatureCollection',features:stops.map(stop=>({type:'Feature',properties:{name:stop.name},geometry:{type:'Point',coordinates:stop.point}}))}});
     map!.addLayer({id:'stop-labels',type:'symbol',source:'stop-labels',layout:{'text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':13,'text-anchor':'top','text-offset':[0,1.5]},paint:{'text-color':'#18382d','text-halo-color':'#fffdf2','text-halo-width':2}});
