@@ -484,5 +484,15 @@
   "Not yet confirmed. Your consultant will check this hotel.": "Endnu ikke bekræftet. Din rejsekonsulent tjekker dette hotel.",
   "No journey matches all your choices yet. These come closest.": "Ingen rejse matcher endnu alle dine valg. Disse kommer tættest på.",
   "Clear filters": "Nulstil filtre",
-  "Design this journey with us": "Planlæg rejsen med os"
+  "Design this journey with us": "Planlæg rejsen med os",
+  "Our signature journey that matches best": "Vores signaturrejse, der passer bedst",
+  "{score}% match": "{score} % match",
+  "Your chosen destination": "Din valgte destination",
+  "Includes {places}": "Omfatter {places}",
+  "Same length as your trip": "Samme længde som din rejse",
+  "{days} days (you asked for {requested})": "{days} dage (du ønskede {requested})",
+  "Matches your interests: {interests}": "Passer til dine interesser: {interests}",
+  "Suits your pace": "Passer til dit tempo",
+  "A ready-made Way to Asia journey with real photos, a detailed map and a set price. Compare it with your tailor-made route.": "En færdig Way to Asia-rejse med rigtige fotos, et detaljeret kort og en fast pris. Sammenlign den med din skræddersyede rute.",
+  "View this journey": "Se rejsen"
 }
