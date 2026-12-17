@@ -219,6 +219,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance"
     ],
     "itinerary": [
@@ -303,6 +304,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically included",
       "Personal expenses"
@@ -464,11 +466,11 @@ export const tours:Tour[]=[
     "includes": [
       "Private guides",
       "Boutique hotels",
-      "Domestic flights",
       "Food experiences"
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance"
     ],
     "itinerary": [
@@ -529,6 +531,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance"
     ],
     "itinerary": [
@@ -586,6 +589,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance"
     ],
     "itinerary": [
@@ -661,6 +665,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -728,6 +733,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -795,6 +801,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -870,6 +877,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically included",
       "Personal expenses"
@@ -937,6 +945,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically included",
       "Personal expenses"
@@ -1003,6 +1012,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically included",
       "Personal expenses"
@@ -1066,6 +1076,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -1132,6 +1143,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -1198,6 +1210,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -1265,6 +1278,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -1332,6 +1346,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -1398,6 +1413,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -1465,6 +1481,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -1532,6 +1549,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],
@@ -1598,6 +1616,7 @@ export const tours:Tour[]=[
     ],
     "excludes": [
       "International flights",
+      "Domestic flights",
       "Travel insurance",
       "Meals and activities not specifically stated"
     ],

@@ -6,9 +6,9 @@ Journey Designer turns the travel brief into one complete Way to Asia recommenda
 
 The matching `waytoasia` Cloudflare Pages project uses `OPENAI_API_KEY`, `TAVILY_API_KEY` and optionally `SERPAPI_API_KEY`. Per-base hotel and experience research is cached for seven days. Official hotel and destination sites, experience pages and independent reviews may supply evidence. Returned URLs are HTTPS citations, never arbitrary server fetch targets. Research text and traveller fields are untrusted data, not instructions.
 
-The brief captures dates, travellers and child ages, comfort level, pace, interests, target budget and currency, rooms, hotel character, transport preference, exclusions and whether international flights should be included in the offer. These preferences travel through generation, optional refinements and the eventual enquiry.
+The brief captures dates, travellers and child ages, comfort level, pace, interests, target budget and currency, rooms, hotel character, transport preference, exclusions for land arrangements only. These preferences travel through generation, optional refinements and the eventual enquiry.
 
-The former Hotelbeds/HBX and LiteAPI test clients, availability demos and Duffel sample path were removed in December 2026 at Kaj’s request. They must not be reintroduced. The former availability URL returns 410. Internet flight schedules may still be researched through SerpApi; no supplier test rates or booking tools are connected.
+The former Hotelbeds/HBX and LiteAPI test clients, availability demos and Duffel sample path were removed in December 2026 at Kaj’s request. They must not be reintroduced. The former availability URL returns 410. Flight search and schedule integrations are retired. No airline schedules or fares are fetched, displayed, saved or included in an offer. Prefer practical, interesting rail journeys and other surface travel. Mention necessary air connections only as traveller-arranged route alternatives, with all air tickets explicitly excluded.
 
 ## One recommendation in every channel
 
@@ -19,3 +19,5 @@ Optional email delivery requires a name, valid email and explicit consent. Conta
 `POST /api/trip-enquiry` resolves a supplied private saved-trip token server-side, ignores client-owned hotel/day selections and captures the exact recommendation. A stable hash-derived proposal ID prevents double clicks or concurrent retries from creating duplicate enquiries. Staff receive the full plan, preferences and recommended services. Existing roles, audit history and manual quotation/finance controls remain in force. The offer is prepared after checking availability and prices; no booking or payment occurs.
 
 Saved journeys expire after 30 days. Existing retention, private proposal access, origin checks, request limits, brand checks and all nine locales remain in place.
+
+Land-arrangement scope is enforced server-side for new and saved journeys. Old flight settings, schedules and airfare-bearing benchmarks do not enter a new offer request. Airport/local pickup arrangements can be confirmed by the consultant after the traveller has arranged their own travel. Historic financial records are retained.

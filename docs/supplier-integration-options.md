@@ -1,3 +1,5 @@
+> Historical research only. Way to Asia now offers land arrangements only. All flight search and schedule integrations are retired; air tickets are traveller-arranged and excluded from offers.
+
 # Supplier integration options
 
 > Retired in December 2026. Kaj requested removal of test suppliers. The setup and integration instructions below are historical records and must not be followed. Current behaviour is documented in [Journey Designer](trip-suggestion-agent.md). Only internet research is used for customer recommendations.

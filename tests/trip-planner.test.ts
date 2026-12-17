@@ -14,7 +14,7 @@ test('accepts exact dates, derives trip length and keeps flexibility and departu
   assert.equal(parsed.durationDays,13);
   assert.equal(parsed.travelMonth,'2027-03');
   assert.equal(parsed.dateFlexibilityDays,3);
-  assert.equal(parsed.departureAirport,'Copenhagen (CPH)');
+  assert.equal(parsed.departureAirport,'');
   assert.equal(parseTripPlannerRequest({destinationIdeas:'Vietnam',travelStartDate:'2027-03-10',travelEndDate:'2027-03-11',interests:['food']}),null);
 });
 

@@ -35,8 +35,8 @@ for(const locale of locales.filter(l=>l!=='en')){
   await page.locator('[name="preferredContact"]').selectOption('email');
   await page.locator('[data-next]').first().click();
   await page.locator('[name="departureDate"]').fill('2027-05-01');
-  for(const name of ['dateFlexibility','duration','flightsStatus','budgetCurrency','accommodation','pace'])await page.locator(`[name="${name}"]`).selectOption({index:1});
-  await page.locator('[name="departureAirport"]').fill('Copenhagen');
+  for(const name of ['dateFlexibility','duration','budgetCurrency','accommodation','pace'])await page.locator(`[name="${name}"]`).selectOption({index:1});
+
   await page.locator('[name="budgetPerPerson"]').fill('9000');
   const interest=page.locator('input[name="interests"]').first();await interest.check();
   const interestText=(await interest.locator('..').textContent())!.trim();

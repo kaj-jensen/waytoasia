@@ -90,7 +90,7 @@ test('the direct Pages hostname cannot become a public alternate entrance',async
  const p=structuredClone(payload);
  let html=renderProposalPage({...row,payload_json:JSON.stringify(p)},'a'.repeat(43),'');
  assert.match(html,/What your proposal covers/);assert.match(html,/No services have yet been confirmed/);
- assert.match(html,/Meals and breakfast/);assert.match(html,/No exclusions have yet been confirmed/);
+ assert.match(html,/Meals and breakfast/);assert.match(html,/All domestic and international air tickets/);
  p.builderChoices.serviceScope={included:['Breakfast <daily>'],excluded:['International flights'],pending:['Airport transfers']};
  html=renderProposalPage({...row,payload_json:JSON.stringify(p)},'a'.repeat(43),'');
  assert.match(html,/Breakfast &lt;daily&gt;/);assert.match(html,/International flights/);assert.match(html,/Airport transfers/);

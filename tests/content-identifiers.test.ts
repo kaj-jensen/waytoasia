@@ -57,3 +57,7 @@ test('destination WebP candidates report their real width and never upscale the 
   }
  }
 });
+
+test('catalogue offers land arrangements and explicitly excludes every air ticket',()=>{
+ for(const tour of tours){assert.ok(tour.includes.every(item=>!/flight/i.test(item)),tour.slug);assert.ok(tour.excludes.includes('Domestic flights'),tour.slug);assert.ok(tour.excludes.includes('International flights'),tour.slug)}
+});

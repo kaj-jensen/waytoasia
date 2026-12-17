@@ -152,10 +152,11 @@ export interface TripSuggestion extends Omit<TripSuggestionDraft,'matchedJourney
   generatedAt: string;
   availability: 'not-connected';
   pricing: 'illustrative-only';
+  serviceScope?:'land-only';
   priceEstimate?:TripPriceEstimate;
   airportTransfers?:Array<{place:string;hotel:string;date:string;offers:Array<{productId:string;name:string;description:string;imageUrl?:string;amount:number;currency:string}>}>;
   supplierPlanningNote?:string;
-  flightPlanning?:import('../../functions/_lib/planner-flights').PlannerFlights;
+  flightPlanning?:unknown; // Archived payload compatibility only; never searched or offered.
   travellerResearch: 'live-sources'|'not-connected';
   travellerInsights: Array<{insight:string;sources:Array<{title:string;url:string;domain:string}>}>;
   hotelStays: SuggestedHotelStay[];
@@ -225,7 +226,7 @@ export function parseTripPlannerRequest(value: unknown): TripPlannerRequest | nu
   if(hasExactDateInput&&(!travelStartDate||!travelEndDate||exactDuration<5||exactDuration>35))return null;
   const flexibility=Number(input.dateFlexibilityDays);
   const dateFlexibilityDays=(flexibilityOptions.includes(flexibility as typeof flexibilityOptions[number])?flexibility:0) as TripPlannerRequest['dateFlexibilityDays'];
-  const departureAirport=typeof input.departureAirport==='string'?input.departureAirport.trim().slice(0,120):'';
+  const departureAirport=''; // Overseas departure details are outside our land-arrangement scope.
   const travelMonth=travelStartDate?travelStartDate.slice(0,7):typeof input.travelMonth==='string'&&monthPattern.test(input.travelMonth)?input.travelMonth:'flexible';
   const durationDays=exactDuration||integerBetween(input.durationDays,5,35,12);
   const adults = integerBetween(input.adults,1,12,2);
@@ -244,7 +245,7 @@ export function parseTripPlannerRequest(value: unknown): TripPlannerRequest | nu
     const rooms=Number(p.rooms);
     if(amount!==null&&(!Number.isFinite(amount)||amount<=0||amount>10_000_000)||!Number.isInteger(rooms)||rooms<1||rooms>12||rooms>adults+children)return null;
     if(!['EUR','USD','DKK','SEK','NOK','HUF'].includes(String(p.budgetCurrency))||!['best-fit','boutique','resort'].includes(String(p.hotelStyle))||!['efficient','surface'].includes(String(p.transport)))return null;
-    preferences={budgetPerPerson:amount,budgetCurrency:p.budgetCurrency as JourneyPreferences['budgetCurrency'],rooms,hotelStyle:p.hotelStyle as JourneyPreferences['hotelStyle'],transport:p.transport as JourneyPreferences['transport'],avoid:typeof p.avoid==='string'?p.avoid.trim().slice(0,500):'',includeInternationalFlights:p.includeInternationalFlights!==false};
+    preferences={budgetPerPerson:amount,budgetCurrency:p.budgetCurrency as JourneyPreferences['budgetCurrency'],rooms,hotelStyle:p.hotelStyle as JourneyPreferences['hotelStyle'],transport:p.transport as JourneyPreferences['transport'],avoid:typeof p.avoid==='string'?p.avoid.trim().slice(0,500):'',includeInternationalFlights:false};
   }
   return {locale,destinations,destinationIdeas,travelStartDate,travelEndDate,dateFlexibilityDays,departureAirport,travelMonth,durationDays,adults,children,...(childAges?{childAges}:{}),budget,interests,pace,notes,...(preferences?{preferences}:{})};
 }

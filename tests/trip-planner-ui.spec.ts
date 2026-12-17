@@ -17,9 +17,9 @@ test('streamed planning shows the route first, then saves a private link that re
   await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
   await page.getByLabel('Thailand').check();
   await page.locator('.trip-planner button[type="submit"]').click();
-  await page.getByLabel('Outbound date').fill('2027-03-10');
-  await page.getByLabel('Return date').fill('2027-03-21');
-  await page.getByLabel('Departure airport or city').fill('Copenhagen (CPH)');
+  await page.getByLabel('Land arrangements start').fill('2027-03-10');
+  await page.getByLabel('Land arrangements end').fill('2027-03-21');
+
   await page.locator('.trip-planner button[type="submit"]').click();
   await page.getByLabel('Food & local culture').check();
   await page.getByRole('button',{name:/Create my trip idea/}).click();
