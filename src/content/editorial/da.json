@@ -413,8 +413,8 @@
   "decisions made": "valg foretaget",
   "Your selected journey": "Din valgte rejse",
   "Not decided yet": "Ikke besluttet endnu",
-  "Journey Designer · make it yours": "Journey Designer · din personlige rejse",
-  "Journey Designer · refine": "Journey Designer · tilpas planen",
+  "Trip Planner · make it yours": "Rejseplanlægger · din personlige rejse",
+  "Trip Planner · refine": "Rejseplanlægger · tilpas planen",
   "Way to Asia · Consultant handoff": "Way to Asia · videre til din rejsekonsulent",
   "Your {count} hotel and day decisions": "Dine {count} valg af hoteller og dagsprogrammer",
   "Day {day}": "Dag {day}",
@@ -431,7 +431,7 @@
   "Luxury": "Luksus",
   "Culinary": "Madoplevelser",
   "History": "Historie",
-  "Journey Designer · working": "Journey Designer · din rejse tager form",
+  "Trip Planner · working": "Rejseplanlægger · din rejse tager form",
   "How Way to Asia handles travel enquiries and client communications.": "Sådan håndterer Way to Asia rejseforespørgsler og kundekommunikation.",
   "Updated 4 October 2026.": "Opdateret 4. oktober 2026.",
   "Enquiries and communications": "Forespørgsler og kommunikation",
@@ -441,7 +441,7 @@
   "contact page": "kontaktsiden",
   "When you contact Way to Asia or request a journey, we use your contact details, travel requirements and messages to prepare proposals, answer your questions and manage your travel request. Please avoid including sensitive documents or financial information in an enquiry.": "Når du kontakter Way to Asia eller anmoder om en rejse, bruger vi dine kontaktoplysninger, rejseønsker og beskeder til at udarbejde tilbud, besvare dine spørgsmål og håndtere din rejseforespørgsel. Undlad at vedlægge følsomme dokumenter eller finansielle oplysninger i en forespørgsel.",
   "We keep enquiry details, proposals, client responses and relevant communications in a private staff dashboard. Authorized staff may add internal notes, assignments and follow-up dates. Staff access is restricted and administrative changes are logged.": "Vi opbevarer forespørgsler, tilbud, kundesvar og relevant kommunikation i et privat medarbejderdashboard. Autoriserede medarbejdere kan tilføje interne noter, ansvarsfordeling og datoer for opfølgning. Medarbejdernes adgang er begrænset, og administrative ændringer registreres.",
-  "Cloudflare hosts our website and enquiry database. Resend handles enquiry notifications and proposal emails. Journey Designer also uses OpenAI and travel research or supplier services to prepare your requested itinerary. Relevant information is processed by these providers to deliver those services; processing may involve international transfers. Private staff notes are not submitted to itinerary-generation services.": "Cloudflare hoster vores hjemmeside og database med forespørgsler. Resend håndterer notifikationer om forespørgsler og e-mails med rejsetilbud. Journey Designer bruger også OpenAI samt tjenester til rejseresearch eller fra leverandører til at udarbejde din ønskede rejseplan. Relevante oplysninger behandles af disse udbydere for at levere tjenesterne; behandlingen kan indebære internationale overførsler. Private medarbejdernoter sendes ikke til tjenester, der genererer rejseplaner.",
+  "Cloudflare hosts our website and enquiry database. Resend handles enquiry notifications and proposal emails. Trip Planner also uses OpenAI and travel research or supplier services to prepare your requested itinerary. Relevant information is processed by these providers to deliver those services; processing may involve international transfers. Private staff notes are not submitted to itinerary-generation services.": "Cloudflare hoster vores hjemmeside og database med forespørgsler. Resend håndterer notifikationer om forespørgsler og e-mails med rejsetilbud. Rejseplanlægger bruger også OpenAI samt tjenester til rejseresearch eller fra leverandører til at udarbejde din ønskede rejseplan. Relevante oplysninger behandles af disse udbydere for at levere tjenesterne; behandlingen kan indebære internationale overførsler. Private medarbejdernoter sendes ikke til tjenester, der genererer rejseplaner.",
   "You can ask about your information, request a correction, obtain a copy or request deletion by contacting us through the": "Du kan få oplysninger om dine data, anmode om en rettelse, få en kopi eller bede om sletning ved at kontakte os via",
   ". We review requests and any applicable obligations before completing deletion. Provider records and recovery backups may require separate handling. We keep information for handling enquiries, providing requested services and meeting applicable record-keeping obligations.": ". Vi vurderer anmodninger og eventuelle gældende forpligtelser, før vi gennemfører sletning. Oplysninger hos udbydere og sikkerhedskopier til gendannelse kan kræve særskilt håndtering. Vi opbevarer oplysninger for at håndtere forespørgsler, levere de ønskede tjenester og opfylde gældende krav til dokumentation.",
   "Optional website analytics only run after you accept analytics cookies. You can change your choice through the website cookie controls. The private dashboard does not include analytics.": "Valgfri statistik på hjemmesiden aktiveres kun, når du accepterer statistikcookies. Du kan ændre dit valg via hjemmesidens cookieindstillinger. Det private dashboard bruger ikke statistik.",
@@ -512,5 +512,6 @@
   "Gyeongbokgung": "Gyeongbokgung",
   "Korean food": "Koreansk mad",
   "Gwangjang Market, Seoul": "Gwangjang-markedet, Seoul",
-  "Jeju": "Jeju"
+  "Jeju": "Jeju",
+  "Trip Planner": "Rejseplanlægger"
 }

@@ -278,8 +278,8 @@
   "decisions made": "decisiones tomadas",
   "Your selected journey": "Tu viaje elegido",
   "Not decided yet": "Aún no decidido",
-  "Journey Designer · make it yours": "Journey Designer · hazlo tuyo",
-  "Journey Designer · refine": "Journey Designer · ajusta el plan",
+  "Trip Planner · make it yours": "Planificador de viajes · hazlo tuyo",
+  "Trip Planner · refine": "Planificador de viajes · ajusta el plan",
   "Way to Asia · Consultant handoff": "Way to Asia · envío a tu asesor",
   "Your {count} hotel and day decisions": "Tus {count} elecciones de hoteles y actividades diarias",
   "Day {day}": "Día {day}",
@@ -377,7 +377,7 @@
   "Landmark places balanced with quieter encounters, designed for travellers discovering Asia for the first time.": "Lugares emblemáticos equilibrados con encuentros más tranquilos, diseñados para viajeros que descubren Asia por primera vez.",
   "Slow and immersive": "Lento e inmersivo",
   "Across Bali, the subak system connects irrigation, community and religious life. Water temples and shared management have helped shape the island’s rice-growing landscapes over centuries. UNESCO recognises a specific group of cultural landscape sites; not every photographed terrace belongs to that World Heritage property. The Tegallalang scene shown here is an introduction to the wider landscape, rather than a claim about the boundaries of the inscription.": "En Bali, el sistema subak vincula el riego, la comunidad y la vida religiosa. Los templos del agua y la gestión compartida han dado forma a los paisajes arroceros de la isla durante siglos. La UNESCO reconoce un grupo concreto de paisajes culturales; no todas las terrazas de las fotografías forman parte del bien inscrito en la Lista del Patrimonio Mundial. La imagen de Tegallalang presenta el paisaje más amplio de Bali, sin afirmar que el lugar esté dentro de los límites de esa inscripción.",
-  "Journey Designer · working": "Journey Designer · preparando tu viaje",
+  "Trip Planner · working": "Planificador de viajes · preparando tu viaje",
   "How Way to Asia handles travel enquiries and client communications.": "Cómo trata Way to Asia las consultas de viaje y las comunicaciones con clientes.",
   "Updated 4 October 2026.": "Actualizado el 4 de octubre de 2026.",
   "Enquiries and communications": "Consultas y comunicaciones",
@@ -387,7 +387,7 @@
   "contact page": "página de contacto",
   "When you contact Way to Asia or request a journey, we use your contact details, travel requirements and messages to prepare proposals, answer your questions and manage your travel request. Please avoid including sensitive documents or financial information in an enquiry.": "Cuando contactas con Way to Asia o solicitas un viaje, utilizamos tus datos de contacto, necesidades de viaje y mensajes para preparar propuestas, responder a tus preguntas y gestionar tu solicitud. Evita incluir documentos sensibles o información financiera en una consulta.",
   "We keep enquiry details, proposals, client responses and relevant communications in a private staff dashboard. Authorized staff may add internal notes, assignments and follow-up dates. Staff access is restricted and administrative changes are logged.": "Guardamos los datos de las consultas, las propuestas, las respuestas de clientes y las comunicaciones pertinentes en un panel privado para el personal. El personal autorizado puede añadir notas internas, asignaciones y fechas de seguimiento. El acceso está restringido y los cambios administrativos quedan registrados.",
-  "Cloudflare hosts our website and enquiry database. Resend handles enquiry notifications and proposal emails. Journey Designer also uses OpenAI and travel research or supplier services to prepare your requested itinerary. Relevant information is processed by these providers to deliver those services; processing may involve international transfers. Private staff notes are not submitted to itinerary-generation services.": "Cloudflare aloja nuestro sitio web y la base de datos de consultas. Resend gestiona las notificaciones de consultas y los correos con propuestas. Journey Designer también utiliza OpenAI y servicios de investigación de viajes o de proveedores para preparar el itinerario solicitado. Estos proveedores tratan la información pertinente para prestar dichos servicios; el tratamiento puede implicar transferencias internacionales. Las notas privadas del personal no se envían a los servicios de generación de itinerarios.",
+  "Cloudflare hosts our website and enquiry database. Resend handles enquiry notifications and proposal emails. Trip Planner also uses OpenAI and travel research or supplier services to prepare your requested itinerary. Relevant information is processed by these providers to deliver those services; processing may involve international transfers. Private staff notes are not submitted to itinerary-generation services.": "Cloudflare aloja nuestro sitio web y la base de datos de consultas. Resend gestiona las notificaciones de consultas y los correos con propuestas. Planificador de viajes también utiliza OpenAI y servicios de investigación de viajes o de proveedores para preparar el itinerario solicitado. Estos proveedores tratan la información pertinente para prestar dichos servicios; el tratamiento puede implicar transferencias internacionales. Las notas privadas del personal no se envían a los servicios de generación de itinerarios.",
   "You can ask about your information, request a correction, obtain a copy or request deletion by contacting us through the": "Puedes consultar tus datos, solicitar una corrección, obtener una copia o pedir su eliminación contactando con nosotros a través de la",
   ". We review requests and any applicable obligations before completing deletion. Provider records and recovery backups may require separate handling. We keep information for handling enquiries, providing requested services and meeting applicable record-keeping obligations.": ". Revisamos las solicitudes y las obligaciones aplicables antes de efectuar una eliminación. Los registros de proveedores y las copias de recuperación pueden requerir un tratamiento separado. Conservamos información para atender consultas, prestar los servicios solicitados y cumplir las obligaciones aplicables de conservación de registros.",
   "Optional website analytics only run after you accept analytics cookies. You can change your choice through the website cookie controls. The private dashboard does not include analytics.": "Las estadísticas opcionales del sitio solo se activan cuando aceptas las cookies de estadísticas. Puedes cambiar tu elección desde los controles de cookies del sitio. El panel privado no incluye estadísticas.",
@@ -460,5 +460,6 @@
   "Gyeongbokgung": "Gyeongbokgung",
   "Korean food": "Comida coreana",
   "Gwangjang Market, Seoul": "Mercado de Gwangjang, Seúl",
-  "Jeju": "Jeju"
+  "Jeju": "Jeju",
+  "Trip Planner": "Planificador de viajes"
 }

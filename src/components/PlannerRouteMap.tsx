@@ -1,9 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
-import type {Map as LibreMap,Marker as LibreMarker} from 'maplibre-gl';
+import type {GeoJSONSource,Map as LibreMap,Marker as LibreMarker} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import {legFeatures,type MapMode,type Point} from '../lib/mapGeometry';
 import {plannerMapModel} from '../lib/plannerMap';
+import {placeMapMarkers} from '../lib/markerLayout';
 import {addRouteLayers,basemapStyleUrl,styleBasemap} from '../lib/liveMapStyle';
 import type {SuggestedRouteStop} from '../lib/tripPlanner';
 
@@ -27,7 +28,7 @@ export default function PlannerRouteMap({route,locale,labels}:{route:SuggestedRo
   useEffect(()=>{
     const element=container.current;
     if(!element||stops.length<2)return;
-    let cancelled=false;const markers:LibreMarker[]=[];
+    let cancelled=false;const markers:Array<{marker:LibreMarker;point:Point}>=[];
     const load=async()=>{
       try{
         const {Map,NavigationControl,FullscreenControl,Marker,setWorkerUrl}=await import('maplibre-gl');
@@ -42,8 +43,12 @@ export default function PlannerRouteMap({route,locale,labels}:{route:SuggestedRo
         map.addControl(new FullscreenControl(),'top-right');
         map.on('error',()=>{if(!element.dataset.ready)setStatus('error');});
         map.on('style.load',()=>{
-          styleBasemap(map,locale,stops.map(stop=>stop.label));
+          // The basemap names towns; the numbered controls retain the full itinerary
+          // labels without oversized, clipped destination names across the map.
+          styleBasemap(map,locale);
           addRouteLayers(map,'planner-route',{type:'FeatureCollection',features:legFeatures(legs)});
+          map.addSource('planner-marker-anchors',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+          map.addLayer({id:'planner-marker-anchors',type:'line',source:'planner-marker-anchors',paint:{'line-color':'#18382d','line-width':1.5,'line-opacity':.8}});
           const seen=new globalThis.Map<string,number>();
           stops.forEach((stop,i)=>{
             const id=stop.point.join(',');
@@ -52,18 +57,35 @@ export default function PlannerRouteMap({route,locale,labels}:{route:SuggestedRo
             el.type='button';el.className='planner-map-marker';el.textContent=String(i+1);
             el.setAttribute('aria-label',`${stop.label}, ${stop.days}: ${labels.show}`);el.title=`${stop.label} · ${stop.days}`;
             el.addEventListener('click',()=>{setActive(i);fit(map,[stop.point],true);});
-            markers.push(new Marker({element:el}).setLngLat(stop.point).addTo(map));
+            markers.push({marker:new Marker({element:el}).setLngLat(stop.point).addTo(map),point:stop.point});
           });
-          map.addSource('planner-stop-labels',{type:'geojson',data:{type:'FeatureCollection',features:[...seen.values()].map(i=>({type:'Feature',properties:{name:stops[i].label},geometry:{type:'Point',coordinates:stops[i].point}}))}});
-          map.addLayer({id:'planner-stop-labels',type:'symbol',source:'planner-stop-labels',layout:{'text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':13,'text-anchor':'top','text-offset':[0,1.4]},paint:{'text-color':'#18382d','text-halo-color':'#fffdf2','text-halo-width':2}});
+          let anchorKey='';
+          const separateMarkers=()=>{
+            const rect=element.getBoundingClientRect();
+            const controls=[...element.querySelectorAll('.maplibregl-control-container .maplibregl-ctrl')].map(control=>{
+              const box=control.getBoundingClientRect();return {left:box.left-rect.left-4,top:box.top-rect.top-4,right:box.right-rect.left+4,bottom:box.bottom-rect.top+4};
+            });
+            const points=markers.map(({point})=>map.project(point)),positions=placeMapMarkers(points,rect.width,rect.height,controls);
+            const features:GeoJSON.Feature<GeoJSON.LineString>[]=[];
+            markers.forEach(({marker,point},i)=>{
+              const offset:[number,number]=[positions[i].x-points[i].x,positions[i].y-points[i].y];marker.setOffset(offset);
+              if(Math.hypot(...offset)>1){const end=map.unproject([positions[i].x,positions[i].y]);features.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[point,[end.lng,end.lat]]}});}
+            });
+            const nextKey=JSON.stringify(features);
+            if(nextKey!==anchorKey){anchorKey=nextKey;(map.getSource('planner-marker-anchors') as GeoJSONSource).setData({type:'FeatureCollection',features});}
+          };
+          map.on('move',separateMarkers);
+          map.on('resize',separateMarkers);
+          map.on('idle',separateMarkers);
           fit(map,stops.map(stop=>stop.point),false);
+          separateMarkers();
           map.once('idle',()=>{element.dataset.ready='true';setStatus('ready');});
         });
       }catch{setStatus('error');}
     };
     const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();void load();}},{rootMargin:'300px'});
     observer.observe(element);
-    return ()=>{cancelled=true;observer.disconnect();markers.forEach(marker=>marker.remove());mapRef.current?.remove();mapRef.current=undefined;delete element.dataset.ready;};
+    return ()=>{cancelled=true;observer.disconnect();markers.forEach(({marker})=>marker.remove());mapRef.current?.remove();mapRef.current=undefined;delete element.dataset.ready;};
   // Rebuild only when the set of positions or locale changes (for example after a refinement).
   },[key,locale]);
 

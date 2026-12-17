@@ -1,6 +1,8 @@
-export const plannerStrings=["Destination & ideas", "Dates & travellers", "Your travel style", "Try a starting point", "Plan in three steps", "Back", "Continue",
+export const plannerNames={"en":"Trip Planner","es":"Planificador de viajes","it":"Pianificatore di viaggi","fr":"Planificateur de voyage","nl":"Reisplanner","hu":"Utazástervező","sv":"Reseplanerare","da":"Rejseplanlægger","no":"Reiseplanlegger"} as const;
+
+export const plannerStrings=['Trip Planner',"Destination & ideas", "Dates & travellers", "Your travel style", "Try a starting point", "Plan in three steps", "Back", "Continue",
   'Shape','Your priorities','A researched route','Convert','A consultant proposal','Journey planning process',
-  'Journey Designer · working','Journey Designer · make it yours','Journey Designer · refine','Way to Asia · Consultant handoff',
+  'Trip Planner · working','Trip Planner · make it yours','Trip Planner · refine','Way to Asia · Consultant handoff',
   'Your {count} hotel and day decisions','Day {day}','{count} night','{count} nights','View my private journey',
   'We could not prepare a suggestion just now. Please try again.','Unable to create a suggestion.','Unable to refine the suggestion.',
   'China','South Korea','Thailand','Vietnam','Indonesia','Value','Comfort','Premium','Luxury','Culinary','History',

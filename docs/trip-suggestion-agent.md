@@ -1,6 +1,6 @@
-# Journey Designer
+# Trip Planner
 
-Journey Designer turns the travel brief into one complete Way to Asia recommendation: a coherent route, one recommended stay per overnight base, practical connections and a chronological day-by-day plan. Refinements are optional. Customers do not build the itinerary by selecting hotels and activities after generation.
+Trip Planner turns the travel brief into one complete Way to Asia recommendation: a coherent route, one recommended stay per overnight base, practical connections and a chronological day-by-day plan. Refinements are optional. Customers do not build the itinerary by selecting hotels and activities after generation.
 
 ## Internet research
 
