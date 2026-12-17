@@ -76,7 +76,7 @@ test('a failed video retains the original photo and the enquiry link',async({pag
  await expect(page.locator('.header a[href="/en/contact"]')).toBeVisible();
 });
 
-test('every pilot locale fits on mobile with localized video controls',async({page})=>{
+test('every localized homepage and linked destination and tour fits on mobile',async({page})=>{
  test.setTimeout(60000);
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:390,height:844});
