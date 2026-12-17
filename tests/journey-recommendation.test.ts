@@ -58,6 +58,25 @@ test('the handoff contains the same single recommendation, including arrival, tr
  assert.equal(Object.keys(result.choices.days).length,14);
  assert.doesNotMatch(JSON.stringify(result),/Test supplier hotel|Koh Yao Yai Hillside|bus-south/);
 });
+test('land arrangements prefer rail, retain only an external air alternative and discard legacy flight offers',()=>{
+ const flight={id:'air',mode:'flight',name:'Regional air connection',description:'A separately arranged air connection.'};
+ const rail={id:'rail',mode:'train',name:'Air-conditioned overnight train',description:'Travel north by sleeper train with a local station transfer.'};
+ const legacy={...fixture,route:fixture.route.map((stop,index)=>index===0?{...stop,transferOptions:[flight,rail]}:stop),flightPlanning:{status:'search-results',offers:[{source:'serpapi-google-flights',slices:[[{airline:'Legacy airline',flightNumber:'OLD123'}]]}]}};
+ const plan=buildJourneyRecommendation(legacy,profile);
+ assert.equal(plan.connections[0].mode,'train');assert.equal(plan.connections[0].external,false);assert.equal(plan.connections[0].airAlternative,true);
+ assert.equal(plan.choices.transfers['transfer-0'],'rail');assert.equal('flightItinerary' in plan.choices,false);
+ const scoped=materializeRecommendation(legacy,{...profile,flightItinerary:{airline:'Legacy airline'},preferences:{includeInternationalFlights:true}},'en');
+ assert.equal(scoped.suggestion.flightPlanning,undefined);assert.equal(scoped.profile.departureAirport,undefined);assert.equal(scoped.profile.flightItinerary,undefined);assert.equal(scoped.profile.serviceScope,'land-only');assert.equal((scoped.profile.preferences as {includeInternationalFlights:boolean}).includeInternationalFlights,false);
+ assert.match(scoped.choices.serviceScope.excluded[0],/air tickets/);
+ const email=journeyEmail(legacy,profile,'en','https://waytoasia.com/en/trip-planner/?trip='+'a'.repeat(43));
+ assert.match(email.text,/Land arrangements only/);assert.match(email.text,/sleeper train/);assert.match(email.text,/arrange the ticket separately/);assert.doesNotMatch(email.text,/Legacy airline|OLD123|Copenhagen/);
+});
+test('airport transfers remain land arrangements rather than air connections',()=>{
+ const road={id:'road',mode:'private_transfer',name:'Airport transfer by air-conditioned vehicle',description:'A local road connection.'};
+ const route=fixture.route.map((stop,index)=>({...stop,coordinates:[100.5+index*0.1,13.75] as [number,number],...(index===0?{transferOptions:[road]}:{})}));
+ const plan=buildJourneyRecommendation({...fixture,route},profile);
+ assert.equal(plan.connections[0].external,false);assert.equal(plan.connections[0].airAlternative,false);assert.equal(plan.choices.transfers['transfer-0'],'road');
+});
 test('all nine locales have complete recommendation copy, unchanged placeholders and brand',()=>{
  const source=journeyCopy('en');
  for(const locale of journeyLocales){
@@ -68,7 +87,7 @@ test('all nine locales have complete recommendation copy, unchanged placeholders
 });
 test('budget, rooms, hotel style and transport preferences are bounded and preserved',()=>{
  const preferences={budgetPerPerson:4500,budgetCurrency:'EUR',rooms:1,hotelStyle:'boutique',transport:'efficient',avoid:'Long bus journeys',includeInternationalFlights:true};
- assert.deepEqual(parseTripPlannerRequest({...profile,preferences})?.preferences,preferences);
+ assert.deepEqual(parseTripPlannerRequest({...profile,preferences})?.preferences,{...preferences,includeInternationalFlights:false});
  assert.equal(parseTripPlannerRequest({...profile,preferences:{...preferences,rooms:3}}),null);
  assert.equal(parseTripPlannerRequest({...profile,preferences:{...preferences,budgetPerPerson:-1}}),null);
  assert.equal(parseTripPlannerRequest({...profile,preferences:{...preferences,budgetCurrency:'invalid'}}),null);

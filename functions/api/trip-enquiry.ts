@@ -1,5 +1,6 @@
+import {journeyCopy} from '../../src/content/journeyCopy';
 import {loadTrip,hashTripToken,validTripToken} from '../_lib/saved-trips';
-import {materializeRecommendation} from '../../src/lib/journeyRecommendation';
+import {landArrangementProfile,materializeRecommendation} from '../../src/lib/journeyRecommendation';
 import type {TripSuggestion} from '../../src/lib/tripPlanner';
 import {isCaptchaSolverAd} from '../_lib/enquiry-spam';
 import {sendLogged} from '../_lib/dashboard-email';
@@ -48,19 +49,28 @@ export const onRequestPost=async({request,env}:PagesContext):Promise<Response>=>
     if(!validTripToken(tripToken))return json({error:'Invalid saved journey.'},400);
     const saved=await loadTrip(env,tripToken);
     if(!saved)return json({error:'This saved trip has expired or the link is not valid.'},404);
-    profile=saved.profile;
+    profile=landArrangementProfile(saved.profile);
     const recommendation=materializeRecommendation(saved.suggestion as unknown as TripSuggestion,profile,locale);
     suggestion=recommendation.suggestion as unknown as Record<string,unknown>;builderChoices=recommendation.choices;
     requestId=`journey-${await hashTripToken(tripToken)}`;
     const existing=await env.PROPOSALS_DB?.prepare('SELECT id FROM proposals WHERE id=?').bind(requestId).first();
     if(existing)return json({ok:true,alreadyRequested:true});
   }
+  profile=landArrangementProfile(profile);
+  const wasLandOnly=suggestion.serviceScope==='land-only';suggestion={...suggestion,serviceScope:'land-only'};delete suggestion.flightPlanning;if(!wasLandOnly)delete suggestion.priceEstimate;
+  builderChoices={...builderChoices,serviceScope:{included:[],excluded:[journeyCopy(locale).airExcluded],pending:[journeyCopy(locale).stay,journeyCopy(locale).connections,journeyCopy(locale).itinerary]}};delete builderChoices.flightItinerary;
   const title=clean(suggestion.title,180),summary=clean(suggestion.summary,1200);
   const route=Array.isArray(suggestion.route)?suggestion.route.slice(0,8).filter(item=>{
     if(!item||typeof item!=='object')return false;
     const stop=item as Record<string,unknown>;
     return Boolean(clean(stop.days,50)&&clean(stop.place,160)&&clean(stop.plan||stop.focus,900));
   }):[];
+  const selectedTransfers=builderChoices.transfers&&typeof builderChoices.transfers==='object'?builderChoices.transfers as Record<string,unknown>:{};
+  builderChoices.transfers=Object.fromEntries(Object.entries(selectedTransfers).filter(([key,id])=>{
+    const stop=route[Number(key.replace('transfer-',''))] as Record<string,unknown>|undefined;
+    const option=Array.isArray(stop?.transferOptions)?stop.transferOptions.find(item=>item&&typeof item==='object'&&(item as Record<string,unknown>).id===id) as Record<string,unknown>|undefined:undefined;
+    return option?.mode!=='flight';
+  }));
   if(!name||!emailPattern.test(email)||!consent||!title||!summary||route.length<2)return json({error:'Please complete your details and include a valid itinerary.'},400);
   if(!env.RESEND_API_KEY||!env.LEAD_TO_EMAIL||!env.PROPOSALS_DB)return json({error:'The consultant proposal service is not configured.'},503);
 
@@ -75,7 +85,7 @@ export const onRequestPost=async({request,env}:PagesContext):Promise<Response>=>
   try{
     const insert=env.PROPOSALS_DB.prepare(`INSERT INTO proposals (id,token_hash,manage_token_hash,traveller_name,traveller_email,locale,title,summary,estimated_price,consultant_note,payload_json,status,traveller_response,created_at,updated_at,expires_at,revoked_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(row.id,row.token_hash,row.manage_token_hash,row.traveller_name,row.traveller_email,row.locale,row.title,row.summary,row.estimated_price,row.consultant_note,row.payload_json,row.status,row.traveller_response,row.created_at,row.updated_at,row.expires_at,row.revoked_at);
     if(env.DASHBOARD_CAPTURE==='true'){
-      const enquiry=await captureEnquiry(env,{name,email,phone,source:'Journey Designer',message,requirements:{...profile,title,route,...(builderChoices.flightItinerary?{flightItinerary:builderChoices.flightItinerary}:{})}},{id,title,url:proposalUrl,snapshot:JSON.stringify(payload)},insert);
+      const enquiry=await captureEnquiry(env,{name,email,phone,source:'Journey Designer',message,requirements:{...profile,title,route}},{id,title,url:proposalUrl,snapshot:JSON.stringify(payload)},insert);
       reference=enquiry.reference;enquiryId=enquiry.id;
     }else await insert.run();
   }catch{
@@ -85,8 +95,8 @@ export const onRequestPost=async({request,env}:PagesContext):Promise<Response>=>
     return json({error:'We could not save the proposal just now. Please try again.'},502);
   }
 
-  const travelStart=clean(profile.travelStartDate,10),travelEnd=clean(profile.travelEndDate,10),airport=clean(profile.departureAirport,120),flexibility=Number(profile.dateFlexibilityDays)||0;
-  const travelDetails=[travelStart&&travelEnd?`Travel dates: ${travelStart} to ${travelEnd}${flexibility?` (±${flexibility} days)`:''}`:'',airport?`Departure: ${airport}`:'',message?`Traveller note: ${message}`:''].filter(Boolean).join(' · ');
+  const travelStart=clean(profile.travelStartDate,10),travelEnd=clean(profile.travelEndDate,10),flexibility=Number(profile.dateFlexibilityDays)||0;
+  const travelDetails=[travelStart&&travelEnd?`Travel dates: ${travelStart} to ${travelEnd}${flexibility?` (±${flexibility} days)`:''}`:'',message?`Traveller note: ${message}`:''].filter(Boolean).join(' · ');
   const customer=customerEmail(row,proposalUrl),consultant=consultantEmail(row,proposalUrl,manageUrl,phone,travelDetails);
   if(reference){customer.subject=`[${reference}] ${customer.subject}`;consultant.subject=`[${reference}] ${consultant.subject}`}
   const [customerSent,consultantSent]=await Promise.all([

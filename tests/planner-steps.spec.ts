@@ -11,16 +11,16 @@ test('mobile designer validates dates and retains the brief between steps',async
  await expect(page.locator('[data-planner-step="1"]')).toBeVisible();
  await next.click();
  await expect(page.locator('[data-planner-step="1"]')).toBeVisible();
- await expect(page.getByLabel('Outbound date')).toBeFocused();
- await page.getByLabel('Outbound date').fill('2027-03-10');
- await page.getByLabel('Return date').fill('2027-03-23');
+ await expect(page.getByLabel('Land arrangements start')).toBeFocused();
+ await page.getByLabel('Land arrangements start').fill('2027-03-10');
+ await page.getByLabel('Land arrangements end').fill('2027-03-23');
  await expect(page.locator('.trip-planner output')).toHaveText('14');
- await page.getByLabel('Departure airport or city').fill('Copenhagen');
+
  await next.click();
  await expect(page.getByLabel('Food & local culture')).toBeChecked();
  await expect(page.getByLabel('History & heritage')).toBeChecked();
  await page.getByRole('button',{name:'Back',exact:true}).click();
- await expect(page.getByLabel('Return date')).toHaveValue('2027-03-23');
+ await expect(page.getByLabel('Land arrangements end')).toHaveValue('2027-03-23');
  await page.getByRole('button',{name:'Back',exact:true}).click();
  await expect(page.getByLabel('Thailand',{exact:true})).toBeChecked();
  await expect(page.getByLabel('Other countries or regions in Asia')).toHaveValue('A quiet finish in Koh Yao Noi');

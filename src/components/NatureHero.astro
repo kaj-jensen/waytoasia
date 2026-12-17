@@ -44,7 +44,7 @@ const labels=controls[locale];
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const connection=(navigator as Navigator & {connection?:{saveData?:boolean;addEventListener?:(type:string,listener:()=>void)=>void}}).connection;
   let userPaused=false,explicitStart=false,inView=false,failed=false,starting=false;
-  let imageReady=image.complete&&image.naturalWidth>0;
+  let imageReady=false;
   let pageReady=document.readyState==='complete';
   const wantsPlayback=()=>imageReady&&pageReady&&inView&&!document.hidden&&!userPaused&&!failed&&(explicitStart||(!motion.matches&&!connection?.saveData));
   const updateControl=()=>{
@@ -78,7 +78,14 @@ const labels=controls[locale];
   video.addEventListener('playing',()=>{if(wantsPlayback())hero.classList.add('has-video');else video.pause();updateControl();});
   video.addEventListener('pause',updateControl);
   video.addEventListener('error',()=>{failed=true;sync();});
-  image.addEventListener('load',()=>{imageReady=true;sync();},{once:true});
+  // Paint the photograph before loading video, so the initial image never
+  // competes with the much larger optional background media request.
+  const imagePainted=async()=>{
+   try{await image.decode();}catch{/* A loaded image can still be displayed. */}
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{imageReady=true;sync();}));
+  };
+  if(image.complete&&image.naturalWidth>0)void imagePainted();
+  else image.addEventListener('load',()=>void imagePainted(),{once:true});
   window.addEventListener('load',()=>{pageReady=true;sync();},{once:true});
   motion.addEventListener('change',()=>{explicitStart=false;sync();});
   connection?.addEventListener?.('change',sync);

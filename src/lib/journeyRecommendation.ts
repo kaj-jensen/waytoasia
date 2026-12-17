@@ -5,6 +5,14 @@ import {journeyCopy} from '../content/journeyCopy';
 export const baseName=(place:string)=>place.includes(':')?place.split(':').at(-1)!.trim():place.replace(/\b(?:Thailand|Vietnam|Indonesia|China|Japan|South Korea|Korea|Taiwan)\b,?\s*/gi,'').replace(/^[,\s—–-]+|[,\s—–-]+$/g,'');
 const key=(value:string)=>baseName(value).replace(/\([^)]*\)/g,' ').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const range=(stop:SuggestedRouteStop)=>{const n=stop.days.match(/\d+/g)?.map(Number)??[];return {start:n[0]??0,end:n[1]??n[0]??0}};
+/** Scope is server-owned, including when reopening older flight-enabled designs. */
+export function landArrangementProfile(profile:Record<string,unknown>){
+ const scoped:Record<string,unknown>={...profile,serviceScope:'land-only'};
+ delete scoped.departureAirport;delete scoped.flightItinerary;
+ const preferences=profile.preferences&&typeof profile.preferences==='object'?profile.preferences as Record<string,unknown>:{};
+ scoped.preferences={...preferences,includeInternationalFlights:false};
+ return scoped;
+}
 export const sameBase=(a:string,b:string)=>Boolean(key(a)&&key(a)===key(b));
 const islands=['Koh Yao Noi','Koh Yao Yai','Koh Samui','Koh Phangan','Koh Tao'];
 export const hotelFitsBase=(hotel:SuggestedHotelOption,place:string)=>!islands.some(island=>key(hotel.name).includes(key(island))&&islands.some(base=>sameBase(base,place))&&!sameBase(island,place));
@@ -13,8 +21,14 @@ const distance=(a:[number,number],b:[number,number])=>{
  return 12742*Math.asin(Math.sqrt(Math.sin(x/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(y/2)**2));
 };
 export interface JourneyDay {day:number;place:string;kind:'arrival'|'departure'|'travel'|'experience'|'review';option?:SuggestedDayOption;connection?:JourneyConnection}
-export interface JourneyConnection {from:string;to:string;mode:string;name:string;description:string;gatewayFlight:boolean;review:boolean;optionId?:string}
-export interface JourneyRecommendation {route:SuggestedRouteStop[];stays:Array<{place:string;nights:number;hotel?:SuggestedHotelOption}>;days:JourneyDay[];connections:JourneyConnection[];choices:{hotels:Record<string,string>;hotelNotes:Record<string,string>;days:Record<string,string>;dayNotes:Record<string,string>;transfers:Record<string,string>;flightItinerary?:NonNullable<TripSuggestion['flightPlanning']>['offers'][number]};needsReview:boolean}
+export interface JourneyConnection {from:string;to:string;mode:string;name:string;description:string;gatewayFlight:boolean;review:boolean;external:boolean;airAlternative:boolean;optionId?:string}
+export interface JourneyRecommendation {route:SuggestedRouteStop[];stays:Array<{place:string;nights:number;hotel?:SuggestedHotelOption}>;days:JourneyDay[];connections:JourneyConnection[];choices:{hotels:Record<string,string>;hotelNotes:Record<string,string>;days:Record<string,string>;dayNotes:Record<string,string>;transfers:Record<string,string>};needsReview:boolean}
+const isAirConnection=(option:NonNullable<SuggestedRouteStop['transferOptions']>[number])=>{
+ // The declared surface mode wins over names such as “air-conditioned train”
+ // or “airport transfer”. Legacy options without a known mode use the name.
+ if(/^(?:shared_bus|private_transfer|train|rail|ferry|road|bus|boat)$/i.test(option.mode))return false;
+ return /^(?:flight|fly|air|plane|airplane)$/i.test(option.mode)||/\b(?:flight|fly|flying|airplane|plane)\b|\bair (?:connection|travel|service|route|ticket)\b/i.test(option.name);
+};
 
 /** One consistent recommendation for the screen, email and consultant handoff.
  * Old saved suggestions are treated as untrusted research: never promote sandbox
@@ -36,13 +50,13 @@ export function buildJourneyRecommendation(suggestion:TripSuggestion,profile:Rec
   const next=suggestion.route[index+1];
   const a=stop.coordinates??routeStopCoordinates(stop.place,undefined,undefined),b=next.coordinates??routeStopCoordinates(next.place,undefined,undefined);
   const long=Boolean(a&&b&&distance(a,b)>500);
-  const flight=(stop.transferOptions??[]).find(o=>/flight|fly|air|plane/i.test(`${o.mode} ${o.name}`));
+  const flight=(stop.transferOptions??[]).find(isAirConnection);
   const rail=(stop.transferOptions??[]).find(o=>/rail|train/i.test(`${o.mode} ${o.name}`));
   const first=stop.transferOptions?.[0];
-  const option=long?(first&&/flight|fly|air|plane|rail|train/i.test(`${first.mode} ${first.name}`)?first:flight??rail):first;
+  const option=rail??(long?(first&&isAirConnection(first)?first:flight):first);
   const gatewayFlight=long&&!option;
   const description=option?.description||(!gatewayFlight?stop.onwardTravel:'');
-  return {optionId:option?.id,from:baseName(stop.place),to:baseName(next.place),mode:gatewayFlight?'flight':option?.mode||'',name:option?.name||'',description,gatewayFlight,review:gatewayFlight||!description};
+  return {optionId:option?.id,from:baseName(stop.place),to:baseName(next.place),mode:gatewayFlight?'flight':option?.mode||'',name:option?.name||'',description,gatewayFlight,airAlternative:Boolean(flight&&option?.id!==flight.id),external:gatewayFlight||Boolean(option&&isAirConnection(option)),review:gatewayFlight||!description};
  });
  const route=suggestion.route.map((stop,index)=>{
   const connection=connections[index];
@@ -82,7 +96,7 @@ export function buildJourneyRecommendation(suggestion:TripSuggestion,profile:Rec
   const option=(cookingDays>=2?candidates.find(o=>!cooking(o)):undefined)??candidates[0];if(option){used.add(key(option.name));if(cooking(option))cookingDays++}
   return {day,place,kind:option?'experience':'review',...(option?{option}:{})};
  });
- const choices={hotels:Object.fromEntries(stays.flatMap((s,i)=>s.hotel?[[`stay-${i}`,s.hotel.id]]:[])),hotelNotes:{},days:Object.fromEntries(days.flatMap(d=>d.option?[[`day-${d.day}`,d.option.id]]:[])),dayNotes:{},transfers:Object.fromEntries(route.flatMap((s,i)=>s.transferOptions?.[0]?[[`transfer-${i}`,s.transferOptions[0].id]]:[])),...(suggestion.flightPlanning?.status==='search-results'&&suggestion.flightPlanning.offers[0]?.source==='serpapi-google-flights'?{flightItinerary:suggestion.flightPlanning.offers[0]}:{})};
+ const choices={hotels:Object.fromEntries(stays.flatMap((s,i)=>s.hotel?[[`stay-${i}`,s.hotel.id]]:[])),hotelNotes:{},days:Object.fromEntries(days.flatMap(d=>d.option?[[`day-${d.day}`,d.option.id]]:[])),dayNotes:{},transfers:Object.fromEntries(route.flatMap((s,i)=>!connections[i]?.external&&s.transferOptions?.[0]?[[`transfer-${i}`,s.transferOptions[0].id]]:[]))};
  return {route,stays,days,connections,choices,needsReview:stays.some(s=>s.nights>0&&(!s.hotel||!hotelOptionMatchesBudget(s.hotel,budget)))||days.some(d=>d.kind==='review')||connections.some(c=>c.review)};
 }
 
@@ -90,13 +104,13 @@ export function buildJourneyRecommendation(suggestion:TripSuggestion,profile:Rec
 export function materializeRecommendation(original:TripSuggestion,profile:Record<string,unknown>,locale:string){
  const plan=buildJourneyRecommendation(original,profile),c=journeyCopy(locale);
  const fill=(s:string,place:string)=>s.replaceAll('{place}',place);
- const suggestion:TripSuggestion={...original,
-  route:plan.route.map((stop,index)=>({...stop,onwardTravel:plan.connections[index]?.gatewayFlight?fill(c.gatewayFlight,plan.connections[index].to):stop.onwardTravel,transferOptions:stop.transferOptions?.slice(0,1)})),
+ const suggestion:TripSuggestion={...original,serviceScope:'land-only',
+  route:plan.route.map((stop,index)=>({...stop,onwardTravel:plan.connections[index]?.external?fill(c.gatewayFlight,plan.connections[index].to):stop.onwardTravel,transferOptions:stop.transferOptions?.slice(0,1)})),
   hotelStays:plan.stays.map(stay=>({place:stay.place,nights:stay.nights,options:stay.hotel?[stay.hotel]:[]})),
-  dayPlans:plan.days.map(day=>({day:day.day,place:day.place,theme:day.option?.name||day.kind,options:[day.option??{id:`recommended-day-${day.day}`,name:day.kind==='arrival'?c.arrival:day.kind==='departure'?c.departure:day.kind==='travel'?fill(c.travel,baseName(day.place)):fill(c.review,baseName(day.place)),type:day.kind,description:day.kind==='arrival'?c.arrivalBody:day.kind==='departure'?c.departureBody:day.connection?(day.connection.gatewayFlight?fill(c.gatewayFlight,day.connection.to):day.connection.description):c.reviewBody,whyFit:day.kind==='review'?c.reviewBody:c.intro,interestTags:[],sources:[]}]})),
+  dayPlans:plan.days.map(day=>({day:day.day,place:day.place,theme:day.option?.name||day.kind,options:[day.option??{id:`recommended-day-${day.day}`,name:day.kind==='arrival'?c.arrival:day.kind==='departure'?c.departure:day.kind==='travel'?fill(c.travel,baseName(day.place)):fill(c.review,baseName(day.place)),type:day.kind,description:day.kind==='arrival'?c.arrivalBody:day.kind==='departure'?c.departureBody:day.connection?(day.connection.external?fill(c.gatewayFlight,day.connection.to):day.connection.description):c.reviewBody,whyFit:day.kind==='review'?c.reviewBody:c.intro,interestTags:[],sources:[]}]})),
  };
  delete suggestion.airportTransfers;delete suggestion.supplierPlanningNote;
- if(plan.needsReview)delete suggestion.priceEstimate;
- if(suggestion.flightPlanning?.status!=='search-results')delete suggestion.flightPlanning;
- return {suggestion,choices:{...plan.choices,days:Object.fromEntries(suggestion.dayPlans.map(day=>[`day-${day.day}`,day.options[0].id]))}};
+ if(plan.needsReview||original.serviceScope!=='land-only')delete suggestion.priceEstimate;
+ delete suggestion.flightPlanning;
+ return {suggestion,profile:landArrangementProfile(profile),choices:{...plan.choices,serviceScope:{included:[],excluded:[c.airExcluded],pending:[c.stay,c.connections,c.itinerary]},days:Object.fromEntries(suggestion.dayPlans.map(day=>[`day-${day.day}`,day.options[0].id]))}};
 }
