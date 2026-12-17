@@ -50,8 +50,10 @@ test('a genuinely streamed Danish route stays readable while details load, with 
  let response:ServerResponse|undefined;
  const server=createServer((request,res)=>{
   if(request.url!=='/api/trip-suggestion'){
-   const upstream=httpRequest(`http://127.0.0.1:4321${request.url}`,{method:request.method},result=>{res.writeHead(result.statusCode??502,result.headers);result.pipe(res)});
-   upstream.on('error',()=>{res.writeHead(502);res.end()});request.pipe(upstream);return;
+   if(!request.url?.startsWith('/')||request.url.startsWith('//')||!['GET','HEAD'].includes(request.method??'')){res.writeHead(404);res.end();return;}
+   // Only the path varies. A request can never replace the loopback host or port.
+   const upstream=httpRequest({hostname:'127.0.0.1',port:4321,path:request.url,method:request.method},result=>{res.writeHead(result.statusCode??502,result.headers);result.pipe(res)});
+   upstream.on('error',()=>{res.writeHead(502);res.end()});upstream.end();return;
   }
   request.resume();response=res;
   res.writeHead(200,{'Content-Type':'application/x-ndjson','Cache-Control':'no-store'});
