@@ -549,5 +549,8 @@
   "This saved trip has expired or the link is not valid.": "Ez a mentett utazás lejárt, vagy a link nem érvényes.",
   "Listed in supplier inventory": "Szerepel a szolgáltató kínálatában",
   "Named in a cited source": "Egy megadott forrás említi",
-  "Not yet confirmed. Your consultant will check this hotel.": "Még nincs megerősítve. Utazási tanácsadód ellenőrzi ezt a szállodát."
+  "Not yet confirmed. Your consultant will check this hotel.": "Még nincs megerősítve. Utazási tanácsadód ellenőrzi ezt a szállodát.",
+  "No journey matches all your choices yet. These come closest.": "Még nincs olyan utazás, amely minden választásának megfelel. Ezek állnak hozzá a legközelebb.",
+  "Clear filters": "Szűrők törlése",
+  "Design this journey with us": "Tervezze meg velünk ezt az utat"
 }

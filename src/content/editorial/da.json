@@ -481,5 +481,8 @@
   "This saved trip has expired or the link is not valid.": "Denne gemte rejse er udløbet, eller linket er ikke gyldigt.",
   "Listed in supplier inventory": "Findes i leverandørens udbud",
   "Named in a cited source": "Nævnt i en kilde, vi henviser til",
-  "Not yet confirmed. Your consultant will check this hotel.": "Endnu ikke bekræftet. Din rejsekonsulent tjekker dette hotel."
+  "Not yet confirmed. Your consultant will check this hotel.": "Endnu ikke bekræftet. Din rejsekonsulent tjekker dette hotel.",
+  "No journey matches all your choices yet. These come closest.": "Ingen rejse matcher endnu alle dine valg. Disse kommer tættest på.",
+  "Clear filters": "Nulstil filtre",
+  "Design this journey with us": "Planlæg rejsen med os"
 }

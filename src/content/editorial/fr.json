@@ -347,5 +347,8 @@
   "This saved trip has expired or the link is not valid.": "Ce voyage enregistré a expiré ou le lien n’est pas valide.",
   "Listed in supplier inventory": "Présent dans l’offre du fournisseur",
   "Named in a cited source": "Mentionné dans une source citée",
-  "Not yet confirmed. Your consultant will check this hotel.": "Pas encore confirmé. Votre conseiller voyage vérifiera cet hôtel."
+  "Not yet confirmed. Your consultant will check this hotel.": "Pas encore confirmé. Votre conseiller voyage vérifiera cet hôtel.",
+  "No journey matches all your choices yet. These come closest.": "Aucun voyage ne correspond encore à tous vos choix. Voici les plus proches.",
+  "Clear filters": "Effacer les filtres",
+  "Design this journey with us": "Concevez ce voyage avec nous"
 }
