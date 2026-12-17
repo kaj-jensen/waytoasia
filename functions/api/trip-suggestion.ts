@@ -3,10 +3,13 @@ import {enrichWithHotelbeds} from '../_lib/planner-hotelbeds';
 import type {HbxSecretBindings} from '../../src/lib/suppliers/hbx';
 import {planFlights} from '../_lib/planner-flights';
 import {citationKey,reconcileDraftCitations} from '../_lib/citations';
-import {assessTripSuggestionQuality,estimateTripPrice,hotelStandardForBudget,normalizeTripSuggestion,parseTripPlannerRefinement,parseTripPlannerRequest,tripCatalogForAgent,tripPlannerCurrencyForLocale,tripSuggestionJsonSchema,type TravellerResearchSource,type TripSuggestion} from '../../src/lib/tripPlanner';
+import {saveTrip,type SavedTripEnv} from '../_lib/saved-trips';
+import {assessTripSuggestionQuality,estimateTripPrice,hotelStandardForBudget,normalizeRouteStops,normalizeTripSuggestion,parseTripPlannerRefinement,parseTripPlannerRequest,tripCatalogForAgent,tripPlannerCurrencyForLocale,tripSuggestionJsonSchema,type TravellerResearchSource,type TripSuggestion} from '../../src/lib/tripPlanner';
 
-interface Env extends HbxSecretBindings { LITEAPI_SANDBOX_KEY?:string; SERPAPI_API_KEY?:string; OPENAI_API_KEY?:string;OPENAI_MODEL?:string;TAVILY_API_KEY?:string }
-interface PagesContext {request:Request;env:Env}
+interface Env extends HbxSecretBindings, SavedTripEnv { LITEAPI_SANDBOX_KEY?:string; SERPAPI_API_KEY?:string; OPENAI_API_KEY?:string;OPENAI_MODEL?:string;TAVILY_API_KEY?:string }
+interface PagesContext {request:Request;env:Env;waitUntil?:(promise:Promise<unknown>)=>void}
+type Outcome={status:number;body:Record<string,unknown>;headers?:Record<string,string>};
+type Emit=(event:Record<string,unknown>)=>void;
 
 const json = (body: unknown, status = 200, extraHeaders: Record<string,string> = {}) => Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extraHeaders}});
 const researchDomains=['reddit.com','tripadvisor.com','booking.com','agoda.com','hotels.com','expedia.com','viator.com','getyourguide.com','fodors.com','lonelyplanet.com','travel.stackexchange.com','wise.com','xe.com'];
@@ -141,7 +144,7 @@ Rules:
 
 Quality benchmark (match its usefulness and specificity, not its destinations): "Here is a 17-day route balancing nature, history and food across Japan and Korea — 9 days in Japan and 8 in Korea, moving Tokyo → Nikko → Hakone → Kyoto → Nara → Osaka → Hiroshima/Miyajima, then flying to Busan → Gyeongju → Jeonju → Seoul." The rest of a strong answer groups those places into exact day ranges, states the international connection, gives route-specific rail and seasonal advice, and honestly identifies the easiest stop to remove for a slower pace.`;
 
-export const onRequestPost = async ({request,env}:PagesContext):Promise<Response> => {
+export const onRequestPost = async ({request,env,waitUntil}:PagesContext):Promise<Response> => {
   const length = Number(request.headers.get('content-length') || 0);
   // New clients send a compact revision context. Keep a bounded allowance for older cached clients
   // that still include the generated hotel and day-option payload in refinement requests.
@@ -158,12 +161,15 @@ export const onRequestPost = async ({request,env}:PagesContext):Promise<Response
   if (!env.OPENAI_API_KEY) return json({error:'The trip suggestion agent is not connected yet. Please try again later.',code:'AI_NOT_CONFIGURED'},503);
 
   const requestId = crypto.randomUUID();
+  const generate=async(emit:Emit):Promise<Outcome>=>{
   let generationStage='research';
   try {
+    emit({type:'stage',stage:'research'});
     // Retrieve sources first, then let OpenAI compose from that bounded evidence.
     // This is much faster and more predictable than a long agentic search call.
     const tavilyResearch=env.TAVILY_API_KEY?await researchWithTavily(profile,env.TAVILY_API_KEY):[];
     generationStage='model';
+    emit({type:'stage',stage:'route'});
     const userPayload=refinement?{task:'revise_itinerary',travellerProfile:profile,currentItinerary:refinement.currentSuggestion,travellerRefinement:refinement.instruction,verifiedResearchSources:tavilyResearch,wayToAsiaCatalogue:tripCatalogForAgent()}:{task:'create_itinerary',travellerProfile:profile,verifiedResearchSources:tavilyResearch,wayToAsiaCatalogue:tripCatalogForAgent()};
     const callOpenAi=async(input:unknown,useWebSearch:boolean,options?:{schema?:unknown;name?:string;maxTokens?:number;reasoning?:'none'|'low'}):Promise<OpenAiResponse>=>{
       const model=useWebSearch?'gpt-5.4-mini':env.OPENAI_MODEL||'gpt-4.1-mini';
@@ -189,6 +195,9 @@ export const onRequestPost = async ({request,env}:PagesContext):Promise<Response
       const coreSchema={...tripSuggestionJsonSchema,properties:{...tripSuggestionJsonSchema.properties,hotelStays:{type:'array',maxItems:0,items:hotelStayProperty.items},dayPlans:{type:'array',maxItems:0,items:dayPlanProperty.items}}};
       initial=await callOpenAi({...userPayload,task:'create_itinerary_core'},false,{schema:coreSchema,name:'trip_suggestion_core',maxTokens:3500,reasoning:'none'});
       const core=JSON.parse(outputTextFromOpenAi(initial)) as Record<string,unknown>;
+      const previewRoute=normalizeRouteStops(core.route);
+      if(previewRoute.length)emit({type:'route',title:typeof core.title==='string'?core.title:'',route:previewRoute});
+      emit({type:'stage',stage:'details'});
       const routeCount=Array.isArray(core.route)?core.route.length:0;
       const dayChunkSize=5;
       const chunks=Array.from({length:Math.ceil(profile.durationDays/dayChunkSize)},(_,index)=>({start:index*dayChunkSize+1,end:Math.min(profile.durationDays,(index+1)*dayChunkSize)}));
@@ -236,6 +245,7 @@ export const onRequestPost = async ({request,env}:PagesContext):Promise<Response
     if (!suggestion) throw new Error('Model response did not match the trip suggestion contract.');
     // Pricing and flight searches use the completed route and can run independently.
     generationStage='supplier';
+    emit({type:'stage',stage:'suppliers'});
     // Complete the bounded flight searches before Hotelbeds starts its content
     // requests, so those requests cannot exhaust the Worker's connection slots
     // while the flight provider's timeout is running.
@@ -264,17 +274,33 @@ export const onRequestPost = async ({request,env}:PagesContext):Promise<Response
     // Public benchmarks were researched for the original choices, not replacement supplier products.
     suggestion={...supplierSuggestion,...(!supplierSelectionsChanged&&priceEstimate?{priceEstimate}:{}),flightPlanning};
     if(supplierSelectionsChanged)delete suggestion.priceEstimate;
-    return json({suggestion,requestId});
+    const saved=await saveTrip(env,profile.locale,profile,suggestion);
+    return {status:200,body:{suggestion,requestId,...(saved?{savedTrip:saved}:{})}};
   } catch (error) {
     const message=error instanceof Error ? error.message : 'Unknown error';
     console.error('Trip suggestion failed',{requestId,error:message});
     const status=typeof error==='object'&&error&&'status' in error?Number((error as {status:unknown}).status):0;
     const retryAfter=typeof error==='object'&&error&&'retryAfter' in error&&typeof (error as {retryAfter:unknown}).retryAfter==='string'?(error as {retryAfter:string}).retryAfter:'60';
-    if(status===429)return json({error:'The trip agent is busy or has reached its configured usage limit. Please try again shortly.',code:'AI_LIMIT',requestId},429,{'Retry-After':retryAfter});
-    if(status===401||status===403)return json({error:'The trip suggestion agent needs an account configuration update.',code:'AI_NOT_CONFIGURED',requestId},503);
+    if(status===429)return {status:429,body:{error:'The trip agent is busy or has reached its configured usage limit. Please try again shortly.',code:'AI_LIMIT',requestId},headers:{'Retry-After':retryAfter}};
+    if(status===401||status===403)return {status:503,body:{error:'The trip suggestion agent needs an account configuration update.',code:'AI_NOT_CONFIGURED',requestId}};
     const diagnostic=error as {phase?:string;diagnosticCode?:string};
-    return json({error:'We could not prepare a suggestion just now. Please try again.',requestId,code:diagnostic.diagnosticCode??(error instanceof Error&&error.name==='TimeoutError'?'GENERATION_TIMEOUT':'GENERATION_FAILED'),phase:diagnostic.phase??generationStage},502);
+    return {status:502,body:{error:'We could not prepare a suggestion just now. Please try again.',requestId,code:diagnostic.diagnosticCode??(error instanceof Error&&error.name==='TimeoutError'?'GENERATION_TIMEOUT':'GENERATION_FAILED'),phase:diagnostic.phase??generationStage}};
   }
+  };
+
+  // Clients that accept NDJSON receive progress, the route as soon as it exists, then the
+  // complete result. Older clients and tests keep the single JSON response.
+  if(request.headers.get('accept')?.includes('application/x-ndjson')){
+    const stream=new TransformStream<Uint8Array,Uint8Array>();
+    const writer=stream.writable.getWriter();
+    const encoder=new TextEncoder();
+    const write=(event:Record<string,unknown>)=>{void writer.write(encoder.encode(`${JSON.stringify(event)}\n`)).catch(()=>{});};
+    const work=generate(write).then(outcome=>write(outcome.status===200?{type:'result',...outcome.body}:{type:'error',status:outcome.status,...outcome.body})).finally(()=>writer.close().catch(()=>{}));
+    waitUntil?.(work);
+    return new Response(stream.readable,{status:200,headers:{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  }
+  const outcome=await generate(()=>{});
+  return json(outcome.body,outcome.status,outcome.headers);
 };
 
 export const onRequestGet = () => json({error:'Method not allowed.'},405,{Allow:'POST'});

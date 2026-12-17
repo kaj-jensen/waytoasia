@@ -374,5 +374,10 @@
   "Double Room": "Dubbelrum",
   "Suite": "Svit",
   "Breakfast included": "Frukost ingår",
-  "Indicative connections between overnight bases, not exact roads or flight paths.": "Ungefärliga förbindelser mellan övernattningsorterna, inte exakta vägar eller flygrutter."
+  "Indicative connections between overnight bases, not exact roads or flight paths.": "Ungefärliga förbindelser mellan övernattningsorterna, inte exakta vägar eller flygrutter.",
+  "Your route is ready. Now matching hotels, daily choices and prices…": "Din rutt är klar. Nu matchar vi hotell, dagliga val och priser…",
+  "Your trip is saved for 30 days.": "Din resa sparas i 30 dagar.",
+  "Copy private link": "Kopiera privat länk",
+  "Link copied": "Länken kopierad",
+  "This saved trip has expired or the link is not valid.": "Den sparade resan har gått ut eller så är länken inte giltig."
 }

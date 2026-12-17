@@ -11,5 +11,6 @@ export const plannerStrings=[...supplierPlannerStrings,...Object.values(plannerB
   'China','South Korea','Thailand','Vietnam','Indonesia','Value','Comfort','Premium','Luxury','Culinary','History',
   'Itinerary & map','Whole journey','Route & transport','Show on map','Train','Private vehicle','Flight','Boat',
   'Detailed map unavailable. The geographic route preview remains available.',
-  'Indicative connections between overnight bases, not exact roads or flight paths.'
+  'Indicative connections between overnight bases, not exact roads or flight paths.',
+  'Your route is ready. Now matching hotels, daily choices and prices…','Your trip is saved for 30 days.','Copy private link','Link copied','This saved trip has expired or the link is not valid.'
 ];

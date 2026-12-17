@@ -399,5 +399,10 @@
   "Double Room": "Dobbeltrom",
   "Suite": "Suite",
   "Breakfast included": "Frokost inkludert",
-  "Indicative connections between overnight bases, not exact roads or flight paths.": "Veiledende forbindelser mellom overnattingsstedene, ikke nøyaktige veier eller flyruter."
+  "Indicative connections between overnight bases, not exact roads or flight paths.": "Veiledende forbindelser mellom overnattingsstedene, ikke nøyaktige veier eller flyruter.",
+  "Your route is ready. Now matching hotels, daily choices and prices…": "Ruten din er klar. Nå finner vi hoteller, daglige valg og priser…",
+  "Your trip is saved for 30 days.": "Reisen din er lagret i 30 dager.",
+  "Copy private link": "Kopier privat lenke",
+  "Link copied": "Lenke kopiert",
+  "This saved trip has expired or the link is not valid.": "Denne lagrede reisen er utløpt, eller lenken er ikke gyldig."
 }
