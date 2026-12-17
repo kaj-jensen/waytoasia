@@ -350,5 +350,15 @@
   "Not yet confirmed. Your consultant will check this hotel.": "Pas encore confirmé. Votre conseiller voyage vérifiera cet hôtel.",
   "No journey matches all your choices yet. These come closest.": "Aucun voyage ne correspond encore à tous vos choix. Voici les plus proches.",
   "Clear filters": "Effacer les filtres",
-  "Design this journey with us": "Concevez ce voyage avec nous"
+  "Design this journey with us": "Concevez ce voyage avec nous",
+  "Our signature journey that matches best": "Notre voyage signature le plus adapté",
+  "{score}% match": "Correspondance à {score} %",
+  "Your chosen destination": "La destination que vous avez choisie",
+  "Includes {places}": "Inclut {places}",
+  "Same length as your trip": "Même durée que votre voyage",
+  "{days} days (you asked for {requested})": "{days} jours (vous avez demandé {requested})",
+  "Matches your interests: {interests}": "Correspond à vos centres d’intérêt : {interests}",
+  "Suits your pace": "Adapté à votre rythme",
+  "A ready-made Way to Asia journey with real photos, a detailed map and a set price. Compare it with your tailor-made route.": "Un voyage Way to Asia prêt à réserver, avec de vraies photos, une carte détaillée et un prix fixe. Comparez-le à votre itinéraire sur mesure.",
+  "View this journey": "Voir ce voyage"
 }

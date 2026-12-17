@@ -306,3 +306,30 @@ test('hotel cards say whether each hotel is confirmed to exist',async({page})=>{
   await expect(cards.first().locator('.hotel-check')).toHaveText('Nævnt i en kilde, vi henviser til');
   await expect(cards.nth(1).locator('.hotel-check')).toHaveText('Endnu ikke bekræftet. Din rejsekonsulent tjekker dette hotel.');
 });
+
+for(const locale of ['en','da','sv','no','es','it','fr','nl','hu'] as const)test(`${locale}: best-matching signature journey appears beside the AI route`,async({page})=>{
+ const catalog=locale==='en'?{}:{...JSON.parse(fs.readFileSync('src/content/translations.generated.json','utf8'))[locale],...JSON.parse(fs.readFileSync(`src/content/editorial/${locale}.json`,'utf8'))};
+ const text=(source:string,variables:Record<string,string|number>={})=>Object.entries(variables).reduce((value,[key,replacement])=>value.replaceAll(`{${key}}`,String(replacement)),(catalog as Record<string,string>)[source]??source);
+ // Shape produced by rankCatalogueTours for a 12-day, food-led Thailand request (see tests/catalogue-ranking.test.ts).
+ const best={slug:'northern-table-southern-sea',name:'Northern Table, Southern Sea',country:'thailand',duration:11,href:`/${locale}/thailand/tours/northern-table-southern-sea`,image:'/images/journey-styles/private-dinner-koh-kut.jpg',teaser:'Bangkok kitchens, Lanna craft and an island chosen for the season.',prices:{USD:5400,EUR:4950,DKK:36900,SEK:55300,NOK:57600,HUF:1940000},score:96,fit:{country:true,places:[],tourDays:11,requestedDays:12,interests:['food'],pace:true}};
+ const signatureJourneys=[best];
+ await page.route('**/api/trip-suggestion',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({suggestion:{...suggestion,signatureJourneys,matchedJourneys:[{slug:best.slug,name:best.name,country:best.country,duration:best.duration,href:best.href,prices:best.prices}]}})}));
+ await page.goto(`/${locale}/trip-planner/`);
+ await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
+ await page.locator('[name="travelStartDate"]').fill('2027-03-10');
+ await page.locator('[name="travelEndDate"]').fill('2027-03-21');
+ await page.locator('[name="departureAirport"]').fill('Copenhagen');
+ await page.locator('[name="interests"][value="food"]').check();
+ await page.locator('.trip-planner button[type="submit"]').click();
+ const card=page.locator('.result-grid aside .signature-match');
+ await expect(card).toBeVisible();
+ await expect(card).toHaveAttribute('href',best.href);
+ await expect(card).toContainText(text('Our signature journey that matches best'));
+ await expect(card).toContainText(text(best.name));
+ await expect(card).toContainText(text('{score}% match',{score:best.score}));
+ await expect(card).toContainText(text('Your chosen destination'));
+ await expect(card).toContainText(text('View this journey'));
+ if(locale!=='en')await expect(card).not.toContainText('Our signature journey that matches best');
+ // The same journey is not repeated in the "journeys to explore" list.
+ await expect(page.locator('.matches')).toHaveCount(0);
+});

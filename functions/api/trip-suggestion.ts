@@ -3,6 +3,7 @@ import {enrichWithHotelbeds} from '../_lib/planner-hotelbeds';
 import type {HbxSecretBindings} from '../../src/lib/suppliers/hbx';
 import {planFlights} from '../_lib/planner-flights';
 import {citationKey,markHotelVerification,reconcileDraftCitations} from '../_lib/citations';
+import {catalogueMatchesForAgent,rankCatalogueTours} from '../../src/lib/catalogueRanking';
 import {saveTrip,type SavedTripEnv} from '../_lib/saved-trips';
 import {researchRouteStops} from '../_lib/stop-research';
 import {assessTripSuggestionQuality,estimateTripPrice,hotelStandardForBudget,normalizeRouteStops,normalizeTripSuggestion,parseTripPlannerRefinement,parseTripPlannerRequest,tripCatalogForAgent,tripPlannerCurrencyForLocale,tripSuggestionJsonSchema,type TravellerResearchSource,type TripSuggestion} from '../../src/lib/tripPlanner';
@@ -100,6 +101,7 @@ Rules:
 - When destinationIdeas names a place, prioritize it unless it is clearly impractical for the requested trip; explain any substitution.
 - Ground named Way to Asia journeys only in the supplied catalogue. matchedJourneySlugs may contain only exact catalogue slugs.
 - Do not force a catalogue match. Return an empty matchedJourneySlugs array when no real catalogue journey fits.
+- rankedCatalogueMatches lists the best catalogue journeys, pre-ranked in code by country, duration, interests and pace, each with a fitScore (0–100) and whyItFits. Prefer these slugs, best first, when they genuinely fit the route you design. It may be empty; never invent a match to fill it.
 - Create a coherent route with realistic geographic flow and enough nights in each base. Never describe a country as if it were a single stop: name the actual cities, regions and overnight bases.
 - Order the route to minimize backtracking. For multi-country journeys, make the international connection at the logical border between country sections, not midway through a chapter.
 - Cover every requested day exactly once with consecutive, non-overlapping ranges such as "Days 1–3", "Days 4–7". The last range must end on durationDays.
@@ -159,7 +161,9 @@ export const onRequestPost = async ({request,env,waitUntil}:PagesContext):Promis
     // itself starts immediately without generic whole-trip sources.
     generationStage='model';
     emit({type:'stage',stage:'route'});
-    const userPayload=refinement?{task:'revise_itinerary',travellerProfile:profile,currentItinerary:refinement.currentSuggestion,travellerRefinement:refinement.instruction,verifiedResearchSources:[],wayToAsiaCatalogue:tripCatalogForAgent()}:{task:'create_itinerary',travellerProfile:profile,verifiedResearchSources:[],wayToAsiaCatalogue:tripCatalogForAgent()};
+    const signatureJourneys=rankCatalogueTours(profile);
+    const rankedCatalogueMatches=catalogueMatchesForAgent(signatureJourneys);
+    const userPayload=refinement?{task:'revise_itinerary',travellerProfile:profile,currentItinerary:refinement.currentSuggestion,travellerRefinement:refinement.instruction,verifiedResearchSources:[],wayToAsiaCatalogue:tripCatalogForAgent(),rankedCatalogueMatches}:{task:'create_itinerary',travellerProfile:profile,verifiedResearchSources:[],wayToAsiaCatalogue:tripCatalogForAgent(),rankedCatalogueMatches};
     const callOpenAi=async(input:unknown,useWebSearch:boolean,options?:{schema?:unknown;name?:string;maxTokens?:number;reasoning?:'none'|'low'}):Promise<OpenAiResponse>=>{
       const model=useWebSearch?'gpt-5.4-mini':env.OPENAI_MODEL||'gpt-4.1-mini';
       const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${env.OPENAI_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,...(model.startsWith('gpt-5')?{reasoning:{effort:options?.reasoning??'low'}}:{}),instructions:systemPrompt,input:JSON.stringify(input),max_output_tokens:options?.maxTokens??12000,text:{format:{type:'json_schema',name:options?.name??'trip_suggestion',strict:true,schema:options?.schema??tripSuggestionJsonSchema}},...(useWebSearch?{tools:[{type:'web_search',filters:{allowed_domains:researchDomains},search_context_size:'medium'}],tool_choice:'required',include:['web_search_call.action.sources']}:{})}),signal:AbortSignal.timeout(70000)});
@@ -281,7 +285,7 @@ export const onRequestPost = async ({request,env,waitUntil}:PagesContext):Promis
     // Public benchmarks were researched for the original choices, not replacement supplier products.
     suggestion={...supplierSuggestion,...(!supplierSelectionsChanged&&priceEstimate?{priceEstimate}:{}),flightPlanning};
     if(supplierSelectionsChanged)delete suggestion.priceEstimate;
-    suggestion={...suggestion,hotelStays:markHotelVerification(suggestion.hotelStays,hotelEvidence)};
+    suggestion={...suggestion,hotelStays:markHotelVerification(suggestion.hotelStays,hotelEvidence),signatureJourneys};
     const saved=await saveTrip(env,profile.locale,profile,suggestion);
     return {status:200,body:{suggestion,requestId,...(saved?{savedTrip:saved}:{})}};
   } catch (error) {

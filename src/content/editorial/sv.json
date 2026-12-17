@@ -385,5 +385,15 @@
   "Not yet confirmed. Your consultant will check this hotel.": "Ännu inte bekräftat. Din resekonsult kontrollerar hotellet.",
   "No journey matches all your choices yet. These come closest.": "Ingen resa matchar alla dina val ännu. De här kommer närmast.",
   "Clear filters": "Rensa filter",
-  "Design this journey with us": "Planera resan med oss"
+  "Design this journey with us": "Planera resan med oss",
+  "Our signature journey that matches best": "Vår signaturresa som passar bäst",
+  "{score}% match": "{score} % matchning",
+  "Your chosen destination": "Ditt valda resmål",
+  "Includes {places}": "Inkluderar {places}",
+  "Same length as your trip": "Samma längd som din resa",
+  "{days} days (you asked for {requested})": "{days} dagar (du önskade {requested})",
+  "Matches your interests: {interests}": "Passar dina intressen: {interests}",
+  "Suits your pace": "Passar ditt tempo",
+  "A ready-made Way to Asia journey with real photos, a detailed map and a set price. Compare it with your tailor-made route.": "En färdig Way to Asia-resa med riktiga foton, en detaljerad karta och ett fast pris. Jämför den med din skräddarsydda rutt.",
+  "View this journey": "Se resan"
 }

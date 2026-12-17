@@ -149,6 +149,8 @@ export interface TripSuggestion extends Omit<TripSuggestionDraft,'matchedJourney
   travellerInsights: Array<{insight:string;sources:Array<{title:string;url:string;domain:string}>}>;
   hotelStays: SuggestedHotelStay[];
   dayPlans: SuggestedDayPlan[];
+  /** Catalogue journeys pre-ranked in code (country, duration, interests, pace); best first. */
+  signatureJourneys?: import('./catalogueRanking').CatalogueMatch[];
   matchedJourneys: Array<{
     slug: string;
     name: string;

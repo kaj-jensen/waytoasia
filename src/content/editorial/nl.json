@@ -385,5 +385,15 @@
   "Not yet confirmed. Your consultant will check this hotel.": "Nog niet bevestigd. Je reisadviseur controleert dit hotel.",
   "No journey matches all your choices yet. These come closest.": "Nog geen reis past bij al je keuzes. Deze komen het dichtst in de buurt.",
   "Clear filters": "Filters wissen",
-  "Design this journey with us": "Ontwerp deze reis met ons"
+  "Design this journey with us": "Ontwerp deze reis met ons",
+  "Our signature journey that matches best": "Onze signatuurreis die het best past",
+  "{score}% match": "{score}% match",
+  "Your chosen destination": "Je gekozen bestemming",
+  "Includes {places}": "Inclusief {places}",
+  "Same length as your trip": "Even lang als jouw reis",
+  "{days} days (you asked for {requested})": "{days} dagen (je vroeg om {requested})",
+  "Matches your interests: {interests}": "Past bij je interesses: {interests}",
+  "Suits your pace": "Past bij je tempo",
+  "A ready-made Way to Asia journey with real photos, a detailed map and a set price. Compare it with your tailor-made route.": "Een kant-en-klare Way to Asia-reis met echte foto’s, een gedetailleerde kaart en een vaste prijs. Vergelijk hem met je route op maat.",
+  "View this journey": "Bekijk deze reis"
 }
