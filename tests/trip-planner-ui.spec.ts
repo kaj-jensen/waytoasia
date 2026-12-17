@@ -228,3 +228,27 @@ for(const locale of ['es','it','fr','nl','hu','sv','da','no'])test(`${locale}: s
  }
 
 });
+
+test('AI itinerary shows its route on an interactive map',async({page})=>{
+  const style={version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#ccdfdc'}}]};
+  await page.route('https://tiles.openfreemap.org/styles/liberty',route=>route.fulfill({json:style}));
+  const mapped={...suggestion,route:suggestion.route.map((stop,index)=>({...stop,coordinates:[[100.5014,13.754],[98.985,18.7904],[98.596,8.117]][index]}))};
+  await page.route('**/api/trip-suggestion',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({suggestion:mapped,requestId:'map-test'})}));
+  await page.goto('/en/trip-planner');
+  await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
+  await page.getByLabel('Thailand').check();
+  await page.getByLabel('Food & local culture').check();
+  await page.getByLabel('Outbound date').fill('2027-03-10');
+  await page.getByLabel('Return date').fill('2027-03-21');
+  await page.getByLabel('Departure airport or city').fill('Copenhagen (CPH)');
+  await page.getByRole('button',{name:/Create my trip idea/}).click();
+  const map=page.locator('.planner-route-map');
+  await map.scrollIntoViewIfNeeded();
+  await expect(map.locator('.planner-map-marker')).toHaveCount(3);
+  await expect(map.locator('.planner-map-legend')).toContainText('Flight');
+  await expect(map.getByText('Indicative connections between overnight bases, not exact roads or flight paths.')).toBeVisible();
+  await map.getByRole('button',{name:/2 Chiang Mai/}).click();
+  await expect(map.getByRole('button',{name:/2 Chiang Mai/})).toHaveAttribute('aria-pressed','true');
+  await map.getByRole('button',{name:/Whole journey/}).click();
+  await expect(map.getByRole('button',{name:/Whole journey/})).toHaveAttribute('aria-pressed','true');
+});

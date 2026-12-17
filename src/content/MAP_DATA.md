@@ -40,3 +40,9 @@ South Korea's ISO numeric boundary ID is 410. North Korea remains surrounding ge
 The deployed CSP must allow `https://tiles.openfreemap.org` for connections and map images, with same-origin workers and blob images. The map is ready only after the initial real tile frame reaches idle, not merely after the style JSON loads. `tour-map-live.spec.ts` exercises all 20 tours with the production CSP and real tiles, transport legends, every itinerary selection and mobile width checks. Mock-style tests cover control behavior separately.
 
 Transport-coloured lines are indicative connections between known stop coordinates, not surveyed tracks or road routing. Multi-mode connections divide the visual connector between the listed modes without implying a precise interchange. No elevation profile is shown because the sample itineraries do not supply verified tracks. All sections include the incoming transfer when their overnight base changes.
+
+## Live map styling and the Journey Designer map — December 2026
+
+`src/lib/mapGeometry.ts` and `src/lib/liveMapStyle.ts` are shared by the tour map and the Journey Designer map. Flights are drawn as lifted great-circle arcs, surface legs as a gentle curve and boat legs with a slightly wider curve; these remain indicative connections, not tracks. A leg with two modes is drawn as two parallel full-length lines rather than split into partial segments. Direction marks show travel order. Basemap labels use the OpenStreetMap name in the page locale, then English or Latin script, then the local name; point-of-interest icons are hidden at itinerary scale.
+
+The Journey Designer asks the model for the latitude and longitude of each overnight base. `routeCoordinates.ts` prefers the curated coordinates in `mapCoordinates.ts` when the base is known, accepts model coordinates only when they are numeric and inside Asia, and otherwise leaves the stop off the map. The map caption states that connections are indicative.

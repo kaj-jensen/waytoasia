@@ -1,14 +1,15 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import {legFeatures} from './mapGeometry';
+import {addRouteLayers,basemapStyleUrl,styleBasemap} from './liveMapStyle';
 import type {Map as LibreMap, GeoJSONSource, Marker as LibreMarker} from 'maplibre-gl';
 
 type Point=[number,number];
 const root=document.querySelector<HTMLElement>('.tour-product');
 if(root){
- const config=JSON.parse(root.dataset.mapConfig!) as {legs:{points:Point[];modes:string[]}[];paths:Point[][];points:Point[];stops:{name:string;point:Point;day:number;note:string}[];labels:string[];whole:string;expand:string;collapse:string;open:string;close:string;error:string;show:string};
+ const config=JSON.parse(root.dataset.mapConfig!) as {legs:{points:Point[];modes:string[]}[];paths:Point[][];points:Point[];stops:{name:string;point:Point;day:number;note:string}[];labels:string[];whole:string;expand:string;collapse:string;open:string;close:string;error:string;show:string;locale:string};
  const {paths,stops}=config;
- const colors:Record<string,string>={rail:'#977b0a',road:'#626963',flight:'#397b9b',boat:'#087e8b'};
- const routeFeatures=config.legs.flatMap(leg=>leg.modes.map((mode,i)=>{const [a,b]=leg.points;const at=(t:number):Point=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];return {type:'Feature' as const,properties:{mode},geometry:{type:'LineString' as const,coordinates:[at(i/leg.modes.length),at((i+1)/leg.modes.length)]}};}));
+ const routeFeatures=legFeatures(config.legs);
  const card=root.querySelector<HTMLElement>('.map-card')!;
  const status=root.querySelector<HTMLElement>('.map-status')!;
  const title=root.querySelector<HTMLElement>('[data-map-title]')!;
@@ -32,7 +33,9 @@ if(root){
  function focusMap(animate=true){
   if(!map?.getSource('active-route'))return;
   const points=active?paths[active-1]:config.points;
-  (map.getSource('active-route') as GeoJSONSource)?.setData({type:'FeatureCollection',features:active&&points.length>1?[line(points)]:[]});
+  const same=(a:Point,b:Point)=>a[0]===b[0]&&a[1]===b[1];
+  const activeLegs=active&&points.length>1?routeFeatures.filter((feature,index,all)=>all.findIndex(other=>other.properties.leg===feature.properties.leg)===index&&points.some((p,i)=>i<points.length-1&&same(p,config.legs[feature.properties.leg].points[0])&&same(points[i+1],config.legs[feature.properties.leg].points[1]))):[];
+  (map.getSource('active-route') as GeoJSONSource)?.setData({type:'FeatureCollection',features:activeLegs.length?activeLegs.map(feature=>({...feature,properties:{...feature.properties,offset:0}})):active&&points.length>1?[line(points)]:[]});
   markers.forEach((el,i)=>el.classList.toggle('active',active>0&&paths[active-1].some(p=>p[0]===stops[i].point[0]&&p[1]===stops[i].point[1])));
   if(points.length===1)map.flyTo({center:points[0],zoom:10,duration:reduced||!animate?0:1000});
   else {
@@ -70,24 +73,19 @@ if(root){
   try{
    const {Map,NavigationControl,Marker,setWorkerUrl}=await import('maplibre-gl');
    setWorkerUrl(workerUrl);
-   map=new Map({container:'journey-live-map',style:'https://tiles.openfreemap.org/styles/liberty',center:config.points[0],zoom:5,attributionControl:{compact:true},scrollZoom:false});
+   map=new Map({container:'journey-live-map',style:basemapStyleUrl,center:config.points[0],zoom:5,attributionControl:{compact:true},scrollZoom:false});
    map.addControl(new NavigationControl({showCompass:false}),'top-right');
    map.on('error',()=>{if(!card.dataset.ready)status.textContent=config.error;});
    new ResizeObserver(()=>{map?.resize();focusMap(false);}).observe(card);
    map.on('moveend',()=>{card.dataset.zoom=String(map!.getZoom());});
    map.on('move',separateMarkers);
    map.on('style.load',()=>{
-    for(const layer of map!.getStyle().layers){
-     if(layer.type==='fill'&&'source-layer' in layer&&layer['source-layer']==='water')map!.setPaintProperty(layer.id,'fill-color','#a9cfe2');
-     if(layer.type==='line'&&'source-layer' in layer&&layer['source-layer']==='transportation')map!.setPaintProperty(layer.id,'line-color','#c9bea9');
-    }
-    map!.addSource('whole-route',{type:'geojson',data:{type:'FeatureCollection',features:routeFeatures}});
-    map!.addLayer({id:'route-casing',type:'line',source:'whole-route',paint:{'line-color':'#fffdf2','line-width':6,'line-opacity':.85}});
-    for(const [mode,color] of Object.entries(colors))map!.addLayer({id:`route-${mode}`,type:'line',source:'whole-route',filter:['==',['get','mode'],mode],paint:{'line-color':color,'line-width':3,'line-dasharray':mode==='flight'?[1,2]:[3,2]}});
+    styleBasemap(map!,config.locale);
+    addRouteLayers(map!,'whole-route',{type:'FeatureCollection',features:routeFeatures});
     map!.addSource('stop-labels',{type:'geojson',data:{type:'FeatureCollection',features:stops.map(stop=>({type:'Feature',properties:{name:stop.name},geometry:{type:'Point',coordinates:stop.point}}))}});
-    map!.addLayer({id:'stop-labels',type:'symbol',source:'stop-labels',layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':12,'text-anchor':'top','text-offset':[0,1.5]},paint:{'text-color':'#18382d','text-halo-color':'#fffdf2','text-halo-width':2}});
+    map!.addLayer({id:'stop-labels',type:'symbol',source:'stop-labels',layout:{'text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':13,'text-anchor':'top','text-offset':[0,1.5]},paint:{'text-color':'#18382d','text-halo-color':'#fffdf2','text-halo-width':2}});
     map!.addSource('active-route',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-    map!.addLayer({id:'active-route',type:'line',source:'active-route',paint:{'line-color':'#b74430','line-width':3,'line-dasharray':[2,1.5]}});
+    map!.addLayer({id:'active-route',type:'line',source:'active-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#b74430','line-width':9,'line-opacity':.28,'line-blur':1}},'whole-route-casing');
     map!.addSource('marker-leaders',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
     map!.addLayer({id:'marker-leaders',type:'line',source:'marker-leaders',paint:{'line-color':'#18382d','line-width':1.5}});
     markers=stops.map((stop,i)=>{const el=document.createElement('button');el.type='button';el.className='itinerary-marker';el.textContent=String(i+1);el.setAttribute('aria-label',`${stop.name}: ${config.show}`);el.title=stop.name+(stop.note?` · ${stop.note}`:'');el.addEventListener('click',()=>selectDay(stop.day));mapMarkers.push(new Marker({element:el}).setLngLat(stop.point).addTo(map!));return el;});
