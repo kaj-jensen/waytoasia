@@ -8,5 +8,8 @@ export const plannerStrings=[...supplierPlannerStrings,...Object.values(plannerB
   'Journey Designer · working','Journey Designer · make it yours','Journey Designer · refine','Way to Asia · Consultant handoff',
   'Your {count} hotel and day decisions','Day {day}','{count} night','{count} nights','View my private journey',
   'We could not prepare a suggestion just now. Please try again.','Unable to create a suggestion.','Unable to refine the suggestion.',
-  'China','South Korea','Thailand','Vietnam','Indonesia','Value','Comfort','Premium','Luxury','Culinary','History'
+  'China','South Korea','Thailand','Vietnam','Indonesia','Value','Comfort','Premium','Luxury','Culinary','History',
+  'Itinerary & map','Whole journey','Route & transport','Show on map','Train','Private vehicle','Flight','Boat',
+  'Detailed map unavailable. The geographic route preview remains available.',
+  'Indicative connections between overnight bases, not exact roads or flight paths.'
 ];
