@@ -42,6 +42,13 @@ const translations=Object.fromEntries([...plannerStrings,...tours.map(tour=>tour
 .planner-map-stops button b{font:600 .7rem var(--mono);color:#b74430}
 .planner-map-stops button[aria-pressed=true]{background:#18382d;border-color:#18382d;color:#fff}
 .planner-map-stops button[aria-pressed=true] b{color:#f0c96a}
+.loading-preview{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid #e6dfcf}
+.loading-preview h4{margin:.2rem 0 .6rem;font:1.15rem var(--display)}
+.loading-preview ol{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin:0 0 1rem;padding:0;list-style:none;font-size:.85rem}
+.loading-preview ol span{font:600 .68rem var(--mono);color:#b74430}
+.saved-trip-link{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin:.9rem 0 0;font-size:.85rem;color:#4d5a54}
+.saved-trip-link button{border:1px solid #18382d;background:transparent;color:#18382d;padding:.35rem .8rem;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.saved-trip-link button:hover{background:#18382d;color:#fff}
 .planner-map-note{display:block;padding:0 1rem .8rem;color:#69736e;font-size:.75rem}
 </style>
 <style is:global>

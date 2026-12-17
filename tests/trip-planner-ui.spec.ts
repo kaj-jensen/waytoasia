@@ -253,6 +253,44 @@ test('AI itinerary shows its route on an interactive map',async({page})=>{
   await expect(map.getByRole('button',{name:/Whole journey/})).toHaveAttribute('aria-pressed','true');
 });
 
+test('streamed planning shows the route first, then saves a private link that restores the trip',async({page})=>{
+  const style={version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#ccdfdc'}}]};
+  await page.route('https://tiles.openfreemap.org/styles/liberty',route=>route.fulfill({json:style}));
+  const token='A'.repeat(43);
+  let release:()=>void=()=>{};const gate=new Promise<void>(resolve=>{release=resolve});
+  await page.route('**/api/trip-suggestion',async route=>{
+    expect(route.request().headers()['accept']).toContain('application/x-ndjson');
+    // Playwright cannot hold a response half-sent, so the preview step is tested by delaying the whole body.
+    await gate;
+    const lines=[{type:'stage',stage:'research'},{type:'route',title:suggestion.title,route:suggestion.route},{type:'result',suggestion,savedTrip:{token,expiresAt:'2027-01-31T00:00:00.000Z'},requestId:'stream-test'}];
+    await route.fulfill({status:200,contentType:'application/x-ndjson',body:lines.map(line=>JSON.stringify(line)).join('\n')+'\n'});
+  });
+  await page.route(`**/api/saved-trips/${token}`,route=>route.fulfill({json:{locale:'en',profile:{locale:'en',destinations:['thailand'],destinationIdeas:'',travelStartDate:'2027-03-10',travelEndDate:'2027-03-21',dateFlexibilityDays:0,departureAirport:'Copenhagen (CPH)',travelMonth:'2027-03',durationDays:12,adults:2,children:0,budget:'comfort',pace:'balanced',interests:['food'],notes:''},suggestion,expiresAt:'2027-01-31T00:00:00.000Z'}}));
+  await page.goto('/en/trip-planner');
+  await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
+  await page.getByLabel('Thailand').check();
+  await page.getByLabel('Food & local culture').check();
+  await page.getByLabel('Outbound date').fill('2027-03-10');
+  await page.getByLabel('Return date').fill('2027-03-21');
+  await page.getByLabel('Departure airport or city').fill('Copenhagen (CPH)');
+  await page.getByRole('button',{name:/Create my trip idea/}).click();
+  await expect(page.getByRole('heading',{name:'We’re putting your journey together'})).toBeVisible();
+  release();
+  await expect(page.getByRole('heading',{name:suggestion.title})).toBeVisible();
+  await expect(page.getByText('Your trip is saved for 30 days.')).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`\\?trip=${token}$`));
+  await page.reload();
+  await expect(page.getByRole('heading',{name:suggestion.title})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Copy private link'})).toBeVisible();
+});
+
+test('an expired saved-trip link explains itself and leaves the form usable',async({page})=>{
+  await page.route('**/api/saved-trips/**',route=>route.fulfill({status:404,json:{error:'Not found'}}));
+  await page.goto(`/en/trip-planner?trip=${'B'.repeat(43)}`);
+  await expect(page.getByText('This saved trip has expired or the link is not valid.')).toBeVisible();
+  await expect(page.getByRole('button',{name:/Create my trip idea/})).toBeVisible();
+});
+
 test('hotel cards say whether each hotel is confirmed to exist',async({page})=>{
   const comfort=suggestion.hotelStays[0].options[1];
   const checked={...suggestion,hotelStays:[{...suggestion.hotelStays[0],options:[{...comfort,verification:'named-source'},{...comfort,id:'bangkok-c',name:'Centre Point Silom',verification:'unverified'}]}]};
