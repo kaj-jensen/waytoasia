@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {SignJWT} from 'jose';
+import {sampleFlight} from '../fixtures/flights';
 import {Webhook} from 'svix';
 import {database,identity} from './support';
 import {captureEnquiry,type DashboardEnv} from '../../functions/_lib/dashboard';
@@ -7,8 +9,9 @@ import {onRequest} from '../../functions/staff/[[path]]';
 import {onRequestPost as webhook,matchReply} from '../../functions/api/webhooks/resend';
 import {onRequestPost as lead} from '../../functions/api/lead';
 const auth=await identity();
-function setup(){const {adapter,sqlite}=database();const env:DashboardEnv={PROPOSALS_DB:adapter,ACCESS_TEAM_DOMAIN:'preview.invalid',ACCESS_AUD:'local-preview',LOCAL_ACCESS_JWK:JSON.stringify(auth.publicJwk),RESEND_WEBHOOK_SECRET:'whsec_'+Buffer.from('dashboard-test-secret').toString('base64'),RESEND_RECEIVING_API_KEY:'test-receiving',RESEND_API_KEY:'test-only',DASHBOARD_CAPTURE:'true'};sqlite.prepare('INSERT INTO staff_users (email,name,role,enabled,created_at) VALUES (?,?,?,?,?)').run('journeys@waytoasia.com','Preview administrator','admin',1,new Date().toISOString());sqlite.prepare('INSERT INTO staff_users (email,name,role,enabled,created_at) VALUES (?,?,?,?,?)').run('staff@example.invalid','Preview staff','staff',1,new Date().toISOString());return {env,sqlite}}
+function setup(){const {adapter,sqlite}=database();const env:DashboardEnv={PROPOSALS_DB:adapter,ACCESS_TEAM_DOMAIN:'preview.invalid',ACCESS_AUD:'local-preview',LOCAL_ACCESS_JWK:JSON.stringify(auth.publicJwk),RESEND_WEBHOOK_SECRET:'whsec_'+Buffer.from('dashboard-test-secret').toString('base64'),RESEND_RECEIVING_API_KEY:'test-receiving',RESEND_API_KEY:'test-only',SERPAPI_API_KEY:'test-schedules',DASHBOARD_CAPTURE:'true'};sqlite.prepare('INSERT INTO staff_users (email,name,role,enabled,created_at) VALUES (?,?,?,?,?)').run('journeys@waytoasia.com','Preview administrator','admin',1,new Date().toISOString());sqlite.prepare('INSERT INTO staff_users (email,name,role,enabled,created_at) VALUES (?,?,?,?,?)').run('staff@example.invalid','Preview staff','staff',1,new Date().toISOString());return {env,sqlite}}
 async function call(env:DashboardEnv,path:string,body?:unknown,email='journeys@waytoasia.com',token?:string){const headers:Record<string,string>={'Cf-Access-Jwt-Assertion':token||await auth.token(email)};if(body!==undefined){headers['Content-Type']='application/json';headers.Origin='http://localhost:8788'}return onRequest({env,request:new Request(`http://localhost:8788/staff/${path}`,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body)})})}
+async function internetFlightSelection(enquiry:string){return new SignJWT({flight:sampleFlight()}).setProtectedHeader({alg:'HS256'}).setAudience(enquiry).setIssuer('waytoasia-staff-flights').setIssuedAt().setExpirationTime('30m').sign(new TextEncoder().encode('test-schedules'))}
 const client={name:'Synthetic traveller',email:'client@example.invalid',phone:'123',source:'Test',message:'Private client request',requirements:{destinations:'Japan'}};
 test('signed delivery replay repairs acknowledged stale statuses without duplicating messages or replacing terminal outcomes',async()=>{
  const {env,sqlite}=setup();const e=await captureEnquiry(env,client),now=new Date();
@@ -106,9 +109,9 @@ test('Journey Designer capture is atomic, customer email archived and consultant
     const form=new FormData();for(const [key,value] of Object.entries({title:'Revised Japan journey',summary:'Revised summary',status:'in_review',route_days_0:'1–4',route_place_0:'Tokyo',route_plan_0:'City revisited',route_days_1:'5–7',route_place_1:'Kyoto',route_plan_1:'Culture revisited'}))form.set(key,value);
     const revised=await manage({env:fullEnv,params:{token:manageToken},request:new Request(`http://localhost/proposal/manage/${manageToken}`,{method:'POST',headers:{Origin:'http://localhost','Cf-Access-Jwt-Assertion':await auth.token()},body:form})});assert.equal(revised.status,303);
     const history=sqlite.prepare('SELECT * FROM enquiry_proposals ORDER BY version').all();assert.equal(history.length,2);assert.equal(history[0].status,'Superseded');assert.equal(history[0].url,history[1].url);assert.ok(String(history[0].snapshot_json).includes('Japan journey'));assert.ok(String(history[1].snapshot_json).includes('Revised Japan journey'));
-    assert.equal((await call(env,`api/enquiries/${history[1].enquiry_id}/flights-save`,{offerId:'sample',proposalId:history[1].id})).status,200);
+    assert.equal((await call(env,`api/enquiries/${history[1].enquiry_id}/flights-save`,{selection:await internetFlightSelection(String(history[1].enquiry_id)),proposalId:history[1].id})).status,200);
     const flightRow=sqlite.prepare('SELECT * FROM proposals').get()!;
-    assert.equal(JSON.parse(String(flightRow.payload_json)).builderChoices.flightItinerary.source,'sample');
+    assert.equal(JSON.parse(String(flightRow.payload_json)).builderChoices.flightItinerary.source,'serpapi-google-flights');
     const {renderProposalPage}=await import('../../functions/_lib/proposals');
     assert.ok(renderProposalPage(flightRow as never,'test','').includes('Sample airline'));
     assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM enquiry_proposals').get()!.n,3);
@@ -187,12 +190,12 @@ test('incoming message text is captured when attachment storage is unavailable',
  try{const result=await webhook({env,request:new Request('https://preview.invalid/api/webhooks/resend',{method:'POST',body:event,headers:{'svix-id':eventId,'svix-timestamp':String(Math.floor(now.getTime()/1000)),'svix-signature':new Webhook(env.RESEND_WEBHOOK_SECRET!).sign(eventId,now,event)}})});assert.equal(result.status,200);assert.equal(sqlite.prepare("SELECT body FROM activities WHERE provider_id='no-storage'").get()!.body,'Customer reply with attachment');assert.match(String(sqlite.prepare('SELECT filename FROM attachments').get()!.filename),/Download unavailable/)}finally{globalThis.fetch=original}
 });
 
-test('flight sample persists on enquiry, can be removed, and requires proposal editor',async()=>{
+test('internet flight selections persist, can be removed, require proposal editor and no longer accept test searches',async()=>{
  const {env,sqlite}=setup();const e=await captureEnquiry(env,client);
- assert.equal((await call(env,`api/enquiries/${e.id}/flights-search`,{sample:true})).status,200);
- assert.equal((await call(env,`api/enquiries/${e.id}/flights-save`,{offerId:'sample'})).status,200);
- let requirements=JSON.parse(String(sqlite.prepare('SELECT requirements_json FROM enquiries WHERE id=?').get(e.id)!.requirements_json));assert.equal(requirements.flightItinerary.source,'sample');
- assert.equal((await call(env,`api/enquiries/${e.id}/flights-save`,{offerId:'sample',proposalId:'unrelated'})).status,409);
+ assert.equal((await call(env,`api/enquiries/${e.id}/flights-search`,{sample:true})).status,400);
+ assert.equal((await call(env,`api/enquiries/${e.id}/flights-save`,{selection:await internetFlightSelection(e.id)})).status,200);
+ let requirements=JSON.parse(String(sqlite.prepare('SELECT requirements_json FROM enquiries WHERE id=?').get(e.id)!.requirements_json));assert.equal(requirements.flightItinerary.source,'serpapi-google-flights');
+ assert.equal((await call(env,`api/enquiries/${e.id}/flights-save`,{selection:await internetFlightSelection(e.id),proposalId:'unrelated'})).status,409);
  sqlite.prepare("UPDATE staff_users SET access_role='backoffice' WHERE email=?").run('staff@example.invalid');
  assert.equal((await call(env,`api/enquiries/${e.id}/flights-search`,{sample:true},'staff@example.invalid')).status,403);
  assert.equal((await call(env,`api/enquiries/${e.id}/flights-remove`,{})).status,200);

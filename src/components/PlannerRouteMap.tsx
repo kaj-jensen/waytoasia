@@ -30,12 +30,13 @@ export default function PlannerRouteMap({route,locale,labels}:{route:SuggestedRo
     let cancelled=false;const markers:LibreMarker[]=[];
     const load=async()=>{
       try{
-        const {Map,NavigationControl,Marker,setWorkerUrl}=await import('maplibre-gl');
+        const {Map,NavigationControl,FullscreenControl,Marker,setWorkerUrl}=await import('maplibre-gl');
         if(cancelled)return;
         setWorkerUrl(workerUrl);
         const map=new Map({container:element,style:basemapStyleUrl,center:stops[0].point,zoom:4,attributionControl:{compact:true},cooperativeGestures:true});
         mapRef.current=map;
         map.addControl(new NavigationControl({showCompass:false}),'top-right');
+        map.addControl(new FullscreenControl(),'top-right');
         map.on('error',()=>{if(!element.dataset.ready)setStatus('error');});
         map.on('style.load',()=>{
           styleBasemap(map,locale,stops.map(stop=>stop.label));

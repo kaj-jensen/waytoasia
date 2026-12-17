@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
-import {renderFlights,sampleFlight} from '../functions/_lib/duffel';
+import {renderFlights} from '../functions/_lib/flight-itinerary';
+import {sampleFlight} from './fixtures/flights';
 test('proposal flight table is styled under production-style CSP on desktop and mobile',async({page})=>{
  const flight=sampleFlight();const leg=flight.slices[0][0];flight.slices[0]=[{...leg,destination:'LHR',destinationTimeZone:'Europe/London',arrival:'2027-02-10T09:00:00',departure:'2027-02-10T08:00:00'},{...leg,origin:'LHR',originTimeZone:'Europe/London',destination:'HAN',departure:'2027-02-10T11:30:00',flightNumber:'DEMO 202'}];
  await page.route('**/flight-layout-test',route=>route.fulfill({contentType:'text/html',headers:{'Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'none'"},body:`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/proposal.css"><link rel="stylesheet" href="/flights.css"></head><body class="proposal-view"><main>${renderFlights(flight)}</main></body></html>`}));

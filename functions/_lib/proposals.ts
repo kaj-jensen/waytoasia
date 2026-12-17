@@ -1,11 +1,10 @@
-import {hbxImage} from '../../src/lib/suppliers/hbx';
-import {hotelPhoto as liteHotelPhoto} from './planner-hotels';
-import {renderFlights} from './duffel';
+import {renderFlights} from './flight-itinerary';
 import {serviceCopy} from './proposal-services';
 import {proposalMedia} from './proposal-media';
 import {resolveRoute,routeMap} from './proposal-map';
 import {proposalCopy,proposalStatus,proposalPrice,proposalDuration} from './proposal-copy';
-const hotelPhoto=(value:unknown)=>liteHotelPhoto(value)||hbxImage(value);
+// Preserve approved image URLs on historical proposals without a supplier client.
+const hotelPhoto=(value:unknown)=>{try{const u=new URL(String(value));return u.protocol==='https:'&&!u.username&&!u.password&&(u.hostname==='static.cupid.travel'||u.hostname==='hotelbeds.com'||u.hostname.endsWith('.hotelbeds.com')||u.hostname==='media.activitiesbank.com')?u.href:undefined}catch{return undefined}};
 export interface ProposalRow {
   id:string;
   token_hash:string;

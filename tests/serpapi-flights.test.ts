@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {normaliseSerpFlight,searchSerpFlights} from '../functions/_lib/serpapi-flights';
 import {planFlights} from '../functions/_lib/planner-flights';
 import {flightTable} from '../functions/_lib/flight-display';
-import {renderFlights} from '../functions/_lib/duffel';
+import {renderFlights} from '../functions/_lib/flight-itinerary';
 const segment=(origin:string,destination:string,departure:string,arrival:string)=>({departure_airport:{id:origin,name:origin,time:departure},arrival_airport:{id:destination,name:destination,time:arrival},duration:300,airline:'Test airline',flight_number:'TEST 1',travel_class:'Economy'});
 test('validates complete segment data and rejects an unreported airport change',()=>{
  assert.equal(normaliseSerpFlight({flights:[segment('CPH','BKK','2027-02-09 14:00','2027-02-10 06:00')]}).length,1);

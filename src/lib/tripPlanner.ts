@@ -36,6 +36,17 @@ export interface TripPlannerRequest {
   interests: TripPlannerInterest[];
   pace: TripPlannerPace;
   notes: string;
+  preferences?:JourneyPreferences;
+}
+
+export interface JourneyPreferences {
+  budgetPerPerson:number|null;
+  budgetCurrency:'EUR'|'USD'|'DKK'|'SEK'|'NOK'|'HUF';
+  rooms:number;
+  hotelStyle:'best-fit'|'boutique'|'resort';
+  transport:'efficient'|'surface';
+  avoid:string;
+  includeInternationalFlights:boolean;
 }
 
 export interface SuggestedRouteStop {
@@ -225,7 +236,17 @@ export function parseTripPlannerRequest(value: unknown): TripPlannerRequest | nu
   const pace = tripPlannerPaces.includes(input.pace as TripPlannerPace) ? input.pace as TripPlannerPace : 'balanced';
   const notes = typeof input.notes === 'string' ? input.notes.trim().slice(0,1000) : '';
   if (!interests.length && !destinationIdeas && !notes) return null;
-  return {locale,destinations,destinationIdeas,travelStartDate,travelEndDate,dateFlexibilityDays,departureAirport,travelMonth,durationDays,adults,children,...(childAges?{childAges}:{}),budget,interests,pace,notes};
+  let preferences:JourneyPreferences|undefined;
+  if(input.preferences!==undefined){
+    if(!input.preferences||typeof input.preferences!=='object')return null;
+    const p=input.preferences as Record<string,unknown>;
+    const amount=p.budgetPerPerson===null||p.budgetPerPerson===''?null:Number(p.budgetPerPerson);
+    const rooms=Number(p.rooms);
+    if(amount!==null&&(!Number.isFinite(amount)||amount<=0||amount>10_000_000)||!Number.isInteger(rooms)||rooms<1||rooms>12||rooms>adults+children)return null;
+    if(!['EUR','USD','DKK','SEK','NOK','HUF'].includes(String(p.budgetCurrency))||!['best-fit','boutique','resort'].includes(String(p.hotelStyle))||!['efficient','surface'].includes(String(p.transport)))return null;
+    preferences={budgetPerPerson:amount,budgetCurrency:p.budgetCurrency as JourneyPreferences['budgetCurrency'],rooms,hotelStyle:p.hotelStyle as JourneyPreferences['hotelStyle'],transport:p.transport as JourneyPreferences['transport'],avoid:typeof p.avoid==='string'?p.avoid.trim().slice(0,500):'',includeInternationalFlights:p.includeInternationalFlights!==false};
+  }
+  return {locale,destinations,destinationIdeas,travelStartDate,travelEndDate,dateFlexibilityDays,departureAirport,travelMonth,durationDays,adults,children,...(childAges?{childAges}:{}),budget,interests,pace,notes,...(preferences?{preferences}:{})};
 }
 
 export function tripCatalogForAgent() {
@@ -380,7 +401,7 @@ export function assessTripSuggestionQuality(value:unknown,profile:TripPlannerReq
   const issues:string[]=[];
   const rawHotelStays=Array.isArray(draft.hotelStays)?draft.hotelStays:[];
   const rawDayPlans=Array.isArray(draft.dayPlans)?draft.dayPlans:[];
-  if(route.length<(profile.durationDays>=14?4:profile.durationDays>=10?3:2))issues.push('Use enough itinerary chapters for the trip length.');
+  if(route.length<(profile.durationDays>=21||profile.durationDays>=14&&profile.pace==='active'?4:profile.durationDays>=10?3:2))issues.push('Use enough itinerary chapters for the trip length.');
   if(!routeCoversDuration(route,profile.durationDays))issues.push(`Cover Days 1–${profile.durationDays} exactly once with no gaps or overlaps.`);
   if(route.some(stop=>stop.plan.length<55||stop.plan.toLowerCase()===stop.place.toLowerCase()))issues.push('Every chapter plan must be a concrete 1–2 sentence narrative about the base, rhythm and purpose, not a label or fragment.');
   if(route.slice(0,-1).some(stop=>!stop.onwardTravel)||route.at(-1)?.onwardTravel)issues.push('Give every non-final chapter a real onward journey and leave the final onwardTravel empty.');
@@ -490,7 +511,7 @@ export function normalizeTripSuggestion(value: unknown, locale: string, now = ne
     matchedJourneys,
   };
   const coversDuration=!requestedDurationDays||routeCoversDuration(route,requestedDurationDays);
-  const builderComplete=(!Array.isArray(draft.hotelStays)&&!Array.isArray(draft.dayPlans))||(hotelStays.length>=route.length&&(!requestedDurationDays||dayPlans.length===requestedDurationDays));
+  const builderComplete=(!Array.isArray(draft.hotelStays)&&!Array.isArray(draft.dayPlans))||(hotelStays.length>=route.length&&(!requestedDurationDays||dayPlans.length===requestedDurationDays&&dayPlans.every((day,index)=>day.day===index+1)));
   return suggestion.title && suggestion.summary.length>=120 && suggestion.recommendedDuration && suggestion.route.length >= 2 && suggestion.fitReasons.length >= 2 && suggestion.practicalNotes.length>=3 && coversDuration&&builderComplete ? suggestion : null;
 }
 
