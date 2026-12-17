@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {buildJourneyRecommendation,materializeRecommendation} from '../src/lib/journeyRecommendation';
+import {baseName,sameBase,hotelFitsBase,buildJourneyRecommendation,materializeRecommendation} from '../src/lib/journeyRecommendation';
 import {journeyCopy,journeyCopyCounts,journeyCopyKeys,journeyLocales} from '../src/content/journeyCopy';
 import {journeyEmail,parseJourneyContact} from '../functions/_lib/journey-delivery';
 import {parseTripPlannerRequest,type TripSuggestion} from '../src/lib/tripPlanner';
@@ -24,6 +24,31 @@ test('legacy journeys become one safe recommendation with complete, unique days'
  assert.equal(result.days[3].kind,'review');
  assert.ok(result.connections.every(c=>c.gatewayFlight));assert.ok(result.needsReview);
  assert.ok(result.route.slice(0,-1).every(s=>s.transferOptions?.[0].mode==='flight'));
+});
+test('sourced hotel recommendations remain visible when their tier needs consultant review',()=>{
+ const premium={...hotel('premium','Bangkok Marriott Marquis Queen’s Park'),standard:'Comfort',whyFit:'A five-star property with comfortable rooms.',verification:'named-source' as const};
+ const result=buildJourneyRecommendation({...fixture,hotelStays:[{place:'Bangkok',nights:5,options:[premium]}]},profile);
+ assert.equal(result.stays[0].hotel?.id,'premium');assert.equal(result.needsReview,true);
+ const preferred=buildJourneyRecommendation({...fixture,hotelStays:[{place:'Bangkok',nights:5,options:[premium,hotel('comfort','Bangkok Local Stay')]}]},profile);
+ assert.equal(preferred.stays[0].hotel?.id,'comfort');
+ const unsafe=buildJourneyRecommendation({...fixture,hotelStays:[{place:'Bangkok',nights:5,options:[{...premium,verification:'unverified'}]}]},profile);
+ assert.equal(unsafe.stays[0].hotel,undefined);
+});
+test('country separators and regional descriptions do not change the overnight base',()=>{
+ assert.equal(baseName('Thailand - Bangkok'),'Bangkok');
+ assert.ok(sameBase('Thailand - Koh Yao Noi (Andaman Coast)','Koh Yao Noi'));
+ assert.equal(hotelFitsBase(hotel('wrong','Koh Yao Yai Hillside Resort'),'Thailand - Koh Yao Noi (Andaman Coast)'),false);
+});
+test('dated market days move within the same base without losing or duplicating experiences',()=>{
+ const full={...fixture,route:fixture.route.map((stop,index)=>({...stop,days:['Days 1–4','Days 5–9','Days 10–14'][index]})),dayPlans:Array.from({length:14},(_,index)=>({day:index+1,place:index<4?'Bangkok':index<9?'Chiang Mai':'Koh Yao Noi',theme:'Food and nature',options:[option(`day-${index+1}`,index===8?'Chiang Mai Sunday Night Market':`Local outing ${index+1}`)]}))};
+ const result=buildJourneyRecommendation(full,profile);
+ assert.equal(result.days[7].option?.name,'Chiang Mai Sunday Night Market'); // 28 Feb 2027, Sunday
+ assert.equal(result.days[8].option?.name,'Local outing 8');
+ assert.equal(full.dayPlans[8].options[0].name,'Chiang Mai Sunday Night Market');
+ assert.equal(new Set(result.days.flatMap(day=>day.option?[day.option.id]:[])).size,result.days.filter(day=>day.option).length);
+ assert.equal(materializeRecommendation(full,profile,'en').suggestion.dayPlans[7].options[0].name,'Chiang Mai Sunday Night Market');
+ const email=journeyEmail(full,profile,'en','https://waytoasia.com/en/trip-planner/?trip='+'a'.repeat(43));
+ assert.match(email.text,/Day 8 · Chiang Mai\nChiang Mai Sunday Night Market/);
 });
 test('the handoff contains the same single recommendation, including arrival, transfer and departure days',()=>{
  const result=materializeRecommendation(fixture,profile,'en');

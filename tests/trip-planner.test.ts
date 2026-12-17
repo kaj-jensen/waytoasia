@@ -163,7 +163,7 @@ test('returns a validated suggestion from the OpenAI Responses API',async()=>{
 });
 
 test('builds long researched itineraries in parallel day batches',async()=>{
-  const request=new Request('https://waytoasia.com/api/trip-suggestion',{method:'POST',headers:{'Content-Type':'application/json','Origin':'https://waytoasia.com'},body:JSON.stringify({locale:'en',destinations:['thailand'],travelMonth:'2026-11',durationDays:16,adults:2,children:0,budget:'comfort',pace:'balanced',interests:['history','nature'],notes:''})});
+  const request=new Request('https://waytoasia.com/api/trip-suggestion',{method:'POST',headers:{'Content-Type':'application/json','Origin':'https://waytoasia.com'},body:JSON.stringify({locale:'en',destinations:['thailand'],travelMonth:'2026-11',travelStartDate:'2026-11-01',travelEndDate:'2026-11-16',durationDays:16,adults:2,children:0,budget:'comfort',pace:'balanced',interests:['history','nature'],notes:''})});
   const source='https://www.tripadvisor.com/Thailand/example?m=19905';
   const sourceTwo='https://www.reddit.com/r/ThailandTourism/example';
   const hotel=(id:string,name:string)=>({id,name,area:'Central and practical for daily sightseeing.',standard:'Comfort, with dependable facilities and service.',whyFit:'A well-located base for this balanced route.',roomGuidance:'Request a larger twin or double room and verify its exact size.',reviewSignal:'Traveller feedback highlights location and comfort, with some variation by room category.',sourceUrls:['https://tripadvisor.com/Thailand/example']});
@@ -172,7 +172,7 @@ test('builds long researched itineraries in parallel day batches',async()=>{
   const originalFetch=globalThis.fetch;let modelCalls=0;const tavilyQueries:string[]=[];let queriesBeforeRoute=-1;
   globalThis.fetch=async(url,init)=>{
     if(new URL(String(url)).hostname==='api.tavily.com'){tavilyQueries.push((JSON.parse(String(init?.body||'{}')) as {query?:string}).query??'');return new Response(JSON.stringify({results:[{title:'Thailand traveller research',url:source,content:'Current traveller and hotel review context with a public price.'},{title:'Thailand forum research',url:sourceTwo,content:'Current route and destination discussion with an excursion price.'}]}),{status:200,headers:{'Content-Type':'application/json'}})}
-    modelCalls+=1;const body=JSON.parse(String(init?.body||'{}')) as {input?:string;text:{format:{schema:{required:string[];properties:Record<string,{properties:{day?:{enum:number[]};place?:{enum:string[]};options:{minItems:number;maxItems:number}}}>}}}};const input=JSON.parse(body.input||'{}') as {task?:string;dayRange?:{start:number;end:number}};
+    modelCalls+=1;const body=JSON.parse(String(init?.body||'{}')) as {input?:string;text:{format:{schema:{required:string[];properties:Record<string,{properties:{day?:{enum:number[]};place?:{enum:string[]};options:{minItems:number;maxItems:number}}}>}}}};const input=JSON.parse(body.input||'{}') as {task?:string;dayRange?:{start:number;end:number};dayCalendar?:Array<{day:number;date:string;weekday:string}>};
     if(input.task==='create_itinerary_core'){queriesBeforeRoute=tavilyQueries.length;return openAiResponse(core);}
     if(input.task==='create_hotel_stays'){
       const schema=body.text.format.schema;
@@ -185,6 +185,8 @@ test('builds long researched itineraries in parallel day batches',async()=>{
     }
     if(input.task==='calculate_public_price_basis')return openAiResponse({available:true,currency:'EUR',publicTotalLow:4200,publicTotalHigh:5200,sourceUrls:[source,sourceTwo]});
     const requestedDays=days(input.dayRange?.start??1,input.dayRange?.end??8);
+    assert.deepEqual(input.dayCalendar?.map(day=>day.day),requestedDays.map(day=>day.day));
+    if(input.dayRange?.start===1)assert.deepEqual(input.dayCalendar?.[0],{day:1,date:'2026-11-01',weekday:'Sunday'});
     const schema=body.text.format.schema;
     assert.deepEqual(schema.required,requestedDays.map(day=>`day_${day.day}`));
     for(const day of requestedDays){
