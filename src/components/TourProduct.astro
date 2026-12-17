@@ -19,7 +19,7 @@ const geo=journeyGeography(country.slug,model.route);
 const enquiry=localizedPath(locale,`/contact?tour=${tour.slug}`);
 const sections=[['overview','Overview'],['itinerary','Itinerary & map'],['included','What’s included']];
 const entries=model.entries.map(entry=>({...localizeContent(locale,entry),location:entry.location.split(' · ').map(name=>copy(name)).join(' · '),label:copy(tour.dailyItinerary?'Day {day}':'Days {day}',{day:entry.range})}));
-const media=tourPhotos[tour.slug].map(({src,place},i)=>({type:'image' as const,src,caption:`${copy(place)} · ${i+1} / ${tourPhotos[tour.slug].length}`,alt:`${localized.name} · ${copy(place)}`}));
+const media=tourPhotos[tour.slug].map(({src,place})=>({type:'image' as const,src,caption:copy(place),alt:`${localized.name} · ${copy(place)}`}));
 const config={legs:model.legs,paths:model.entries.map(e=>e.points),points:model.points,stops:model.stops.map(stop=>({...stop,name:copy(stop.name)})),labels:entries.map(e=>`${e.label} · ${e.location}`),whole:copy('The whole journey'),expand:copy('Expand all days +'),collapse:copy('Collapse all days −'),open:copy('Enlarge map'),close:copy('Close enlarged map'),error:copy('Detailed map unavailable. The geographic route preview remains available.'),show:copy('Show on map'),locale,placeNames:model.stops.map(stop=>stop.name)};
 ---
 <div class="tour-product" data-map-config={JSON.stringify(config)}>
