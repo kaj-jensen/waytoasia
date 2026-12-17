@@ -67,7 +67,10 @@ export interface SuggestedHotelOption {
   roomGuidance:string;
   reviewSignal:string;
   sources:ResearchLink[];
+  /** How the hotel's existence was checked: a supplier inventory match, a research page that names it, or neither yet. */
+  verification?:HotelVerification;
 }
+export type HotelVerification='supplier'|'named-source'|'unverified';
 
 const higherTierHotelCopy=/\b(?:luxury|premium|five[- ]star|5[- ]star|top[- ]tier|palatial|ultra[- ]luxury)\b/i;
 export const hotelOptionMatchesBudget=(option:SuggestedHotelOption,budget:TripPlannerBudget):boolean=>hotelStandardMatches(option.standard,budget)&&hotelNameLooksSpecific(option.name)&&hotelNameMatchesBudget(option.name,budget)&&(!(['value','comfort','unsure'] as TripPlannerBudget[]).includes(budget)||!higherTierHotelCopy.test(`${option.area} ${option.whyFit} ${option.reviewSignal}`));

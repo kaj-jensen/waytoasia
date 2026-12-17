@@ -290,3 +290,19 @@ test('an expired saved-trip link explains itself and leaves the form usable',asy
   await expect(page.getByText('This saved trip has expired or the link is not valid.')).toBeVisible();
   await expect(page.getByRole('button',{name:/Create my trip idea/})).toBeVisible();
 });
+
+test('hotel cards say whether each hotel is confirmed to exist',async({page})=>{
+  const comfort=suggestion.hotelStays[0].options[1];
+  const checked={...suggestion,hotelStays:[{...suggestion.hotelStays[0],options:[{...comfort,verification:'named-source'},{...comfort,id:'bangkok-c',name:'Centre Point Silom',verification:'unverified'}]}]};
+  await page.route('**/api/trip-suggestion',route=>route.fulfill({json:{suggestion:checked}}));
+  await page.goto('/da/trip-planner/');
+  await page.locator('astro-island').evaluate(async node=>{while(node.hasAttribute('ssr'))await new Promise(resolve=>setTimeout(resolve,25));});
+  await page.locator('[name="travelStartDate"]').fill('2027-03-10');
+  await page.locator('[name="travelEndDate"]').fill('2027-03-21');
+  await page.locator('[name="departureAirport"]').fill('Copenhagen');
+  await page.locator('[name="interests"][value="food"]').check();
+  await page.locator('.trip-planner button[type="submit"]').click();
+  const cards=page.locator('.hotel-card');
+  await expect(cards.first().locator('.hotel-check')).toHaveText('Nævnt i en kilde, vi henviser til');
+  await expect(cards.nth(1).locator('.hotel-check')).toHaveText('Endnu ikke bekræftet. Din rejsekonsulent tjekker dette hotel.');
+});

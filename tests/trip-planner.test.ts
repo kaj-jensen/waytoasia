@@ -187,6 +187,8 @@ test('builds long researched itineraries in parallel day batches',async()=>{
   assert.ok(body.suggestion.dayPlans.every(day=>day.options.every(option=>!option.sources.some(item=>item.url.includes('invented.example')))));
   assert.ok(body.suggestion.dayPlans.every(day=>day.options[0].sources.length===0&&day.options[1].sources.length===1&&day.options[1].sources[0].url===sourceTwo));
   assert.ok(body.suggestion.hotelStays.every(stay=>stay.options.every(option=>option.sources[0].url===source)));
+  // The cited page never names these invented-sounding hotels, so they stay flagged for the consultant.
+  assert.ok(body.suggestion.hotelStays.every(stay=>stay.options.every(option=>(option as {verification?:string}).verification==='unverified')));
   assert.equal(body.suggestion.priceEstimate.totalLow,4850);
   assert.equal(body.suggestion.priceEstimate.totalHigh,6250);
   assert.deepEqual(body.suggestion.priceEstimate.sourceDomains,['tripadvisor.com','reddit.com']);

@@ -1,4 +1,4 @@
-import type {TravellerResearchSource} from '../../src/lib/tripPlanner';
+import type {SuggestedHotelStay,TravellerResearchSource} from '../../src/lib/tripPlanner';
 
 /** Host + path, ignoring protocol, www, query, fragment and trailing slashes. */
 export const citationKey=(value:string):string=>{
@@ -60,3 +60,19 @@ export const reconcileDraftCitations=(value:unknown,researchSources:TravellerRes
   }):items;
   return {...draft,hotelStays:reconcileOptions(draft.hotelStays),dayPlans:reconcileOptions(draft.dayPlans)};
 };
+
+/**
+ * Record whether each recommended hotel is known to exist. A Hotelbeds match counts as
+ * supplier inventory; otherwise the hotel counts as checked only when a research page names
+ * it (that page is then shown as a source). Anything else stays "unverified" so the
+ * traveller sees that a consultant still has to confirm it.
+ */
+export const markHotelVerification=(stays:SuggestedHotelStay[],researchSources:TravellerResearchSource[]):SuggestedHotelStay[]=>stays.map(stay=>({...stay,options:stay.options.map(option=>{
+  if(option.supplierQuote)return {...option,verification:'supplier' as const};
+  const cited=new Set(option.sources.map(source=>citationKey(source.url)));
+  const naming=researchSources.filter(source=>sourceMentionsName(source,option.name));
+  if(!naming.length)return {...option,verification:'unverified' as const};
+  const known=naming.filter(source=>cited.has(citationKey(source.url)));
+  const added=known.length?[]:naming.slice(0,1).map(source=>({title:source.title,url:source.url,domain:source.domain}));
+  return {...option,verification:'named-source' as const,sources:[...option.sources,...added].slice(0,3)};
+})}));
