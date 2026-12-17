@@ -23,6 +23,12 @@ const distance=(a:[number,number],b:[number,number])=>{
 export interface JourneyDay {day:number;place:string;kind:'arrival'|'departure'|'travel'|'experience'|'review';option?:SuggestedDayOption;connection?:JourneyConnection}
 export interface JourneyConnection {from:string;to:string;mode:string;name:string;description:string;gatewayFlight:boolean;review:boolean;external:boolean;airAlternative:boolean;optionId?:string}
 export interface JourneyRecommendation {route:SuggestedRouteStop[];stays:Array<{place:string;nights:number;hotel?:SuggestedHotelOption}>;days:JourneyDay[];connections:JourneyConnection[];choices:{hotels:Record<string,string>;hotelNotes:Record<string,string>;days:Record<string,string>;dayNotes:Record<string,string>;transfers:Record<string,string>};needsReview:boolean}
+const isAirConnection=(option:NonNullable<SuggestedRouteStop['transferOptions']>[number])=>{
+ // The declared surface mode wins over names such as “air-conditioned train”
+ // or “airport transfer”. Legacy options without a known mode use the name.
+ if(/^(?:shared_bus|private_transfer|train|rail|ferry|road|bus|boat)$/i.test(option.mode))return false;
+ return /^(?:flight|fly|air|plane|airplane)$/i.test(option.mode)||/\b(?:flight|fly|flying|airplane|plane)\b|\bair (?:connection|travel|service|route|ticket)\b/i.test(option.name);
+};
 
 /** One consistent recommendation for the screen, email and consultant handoff.
  * Old saved suggestions are treated as untrusted research: never promote sandbox
@@ -44,13 +50,13 @@ export function buildJourneyRecommendation(suggestion:TripSuggestion,profile:Rec
   const next=suggestion.route[index+1];
   const a=stop.coordinates??routeStopCoordinates(stop.place,undefined,undefined),b=next.coordinates??routeStopCoordinates(next.place,undefined,undefined);
   const long=Boolean(a&&b&&distance(a,b)>500);
-  const flight=(stop.transferOptions??[]).find(o=>/flight|fly|air|plane/i.test(`${o.mode} ${o.name}`));
+  const flight=(stop.transferOptions??[]).find(isAirConnection);
   const rail=(stop.transferOptions??[]).find(o=>/rail|train/i.test(`${o.mode} ${o.name}`));
   const first=stop.transferOptions?.[0];
-  const option=rail??(long?(first&&/flight|fly|air|plane/i.test(`${first.mode} ${first.name}`)?first:flight):first);
+  const option=rail??(long?(first&&isAirConnection(first)?first:flight):first);
   const gatewayFlight=long&&!option;
   const description=option?.description||(!gatewayFlight?stop.onwardTravel:'');
-  return {optionId:option?.id,from:baseName(stop.place),to:baseName(next.place),mode:gatewayFlight?'flight':option?.mode||'',name:option?.name||'',description,gatewayFlight,airAlternative:Boolean(flight&&option?.id!==flight.id),external:gatewayFlight||Boolean(option&&/flight|fly|air|plane/i.test(`${option.mode} ${option.name}`)),review:gatewayFlight||!description};
+  return {optionId:option?.id,from:baseName(stop.place),to:baseName(next.place),mode:gatewayFlight?'flight':option?.mode||'',name:option?.name||'',description,gatewayFlight,airAlternative:Boolean(flight&&option?.id!==flight.id),external:gatewayFlight||Boolean(option&&isAirConnection(option)),review:gatewayFlight||!description};
  });
  const route=suggestion.route.map((stop,index)=>{
   const connection=connections[index];
