@@ -439,6 +439,9 @@ export function alignHotelStayNights(route:SuggestedRouteStop[],stays:SuggestedH
  return stays.map((stay,index)=>({...stay,nights:Math.max(0,routeStopLength(route[index].days)-(index===route.length-1?1:0))}));
 }
 
+/** Route chapters only, for showing the route while hotels and days are still generated. */
+export const normalizeRouteStops=(value:unknown):SuggestedRouteStop[]=>asRoute(value);
+
 export function normalizeTripSuggestion(value: unknown, locale: string, now = new Date(), requestedDurationDays?:number, researchSources:TravellerResearchSource[]=[]): TripSuggestion | null {
   if (!value || typeof value !== 'object') return null;
   const draft = value as Record<string,unknown>;

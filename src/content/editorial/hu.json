@@ -541,5 +541,10 @@
   "Double Room": "Franciaágyas szoba",
   "Suite": "Lakosztály",
   "Breakfast included": "Reggelivel",
-  "Indicative connections between overnight bases, not exact roads or flight paths.": "Tájékoztató jellegű kapcsolatok a szálláshelyek között, nem pontos utak vagy repülési útvonalak."
+  "Indicative connections between overnight bases, not exact roads or flight paths.": "Tájékoztató jellegű kapcsolatok a szálláshelyek között, nem pontos utak vagy repülési útvonalak.",
+  "Your route is ready. Now matching hotels, daily choices and prices…": "Az útvonalad elkészült. Most keressük a szállodákat, a napi programokat és az árakat…",
+  "Your trip is saved for 30 days.": "Az utazásodat 30 napig megőrizzük.",
+  "Copy private link": "Privát link másolása",
+  "Link copied": "Link kimásolva",
+  "This saved trip has expired or the link is not valid.": "Ez a mentett utazás lejárt, vagy a link nem érvényes."
 }
