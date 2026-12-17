@@ -11,5 +11,6 @@ export const plannerStrings=[...supplierPlannerStrings,...Object.values(plannerB
   'China','South Korea','Thailand','Vietnam','Indonesia','Value','Comfort','Premium','Luxury','Culinary','History',
   'Itinerary & map','Whole journey','Route & transport','Show on map','Train','Private vehicle','Flight','Boat',
   'Detailed map unavailable. The geographic route preview remains available.',
-  'Indicative connections between overnight bases, not exact roads or flight paths.'
+  'Indicative connections between overnight bases, not exact roads or flight paths.',
+  'Listed in supplier inventory','Named in a cited source','Not yet confirmed. Your consultant will check this hotel.'
 ];

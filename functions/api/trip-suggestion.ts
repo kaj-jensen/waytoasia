@@ -2,7 +2,7 @@ import {hotelbedsLocations} from '../../src/lib/suppliers/locations';
 import {enrichWithHotelbeds} from '../_lib/planner-hotelbeds';
 import type {HbxSecretBindings} from '../../src/lib/suppliers/hbx';
 import {planFlights} from '../_lib/planner-flights';
-import {citationKey,reconcileDraftCitations} from '../_lib/citations';
+import {citationKey,reconcileDraftCitations,markHotelVerification} from '../_lib/citations';
 import {assessTripSuggestionQuality,estimateTripPrice,hotelStandardForBudget,normalizeTripSuggestion,parseTripPlannerRefinement,parseTripPlannerRequest,tripCatalogForAgent,tripPlannerCurrencyForLocale,tripSuggestionJsonSchema,type TravellerResearchSource,type TripSuggestion} from '../../src/lib/tripPlanner';
 
 interface Env extends HbxSecretBindings { LITEAPI_SANDBOX_KEY?:string; SERPAPI_API_KEY?:string; OPENAI_API_KEY?:string;OPENAI_MODEL?:string;TAVILY_API_KEY?:string }
@@ -243,12 +243,14 @@ export const onRequestPost = async ({request,env}:PagesContext):Promise<Response
     const supplierSuggestion=await enrichWithHotelbeds(env,profile,suggestion);
     const supplierSelectionsChanged=supplierSuggestion.hotelStays.some(stay=>stay.options.some(option=>option.supplierQuote?.provider==='Hotelbeds'))||supplierSuggestion.dayPlans.some(day=>day.options.some(option=>option.supplierProductId));
     let priceEstimate;
+    let hotelEvidence=travellerResearch;
     if(!supplierSelectionsChanged&&(env.TAVILY_API_KEY||travellerResearch.length)){
       try{
         let pricingResearch=travellerResearch;
         if(env.TAVILY_API_KEY){
           const focusedPriceResearch=await researchPricesWithTavily(profile,suggestion,env.TAVILY_API_KEY);
           pricingResearch=mergeResearchSources(focusedPriceResearch,travellerResearch);
+          hotelEvidence=pricingResearch;
         }
         const currency=tripPlannerCurrencyForLocale[profile.locale]??'EUR';
         const pricingSchema={type:'object',additionalProperties:false,properties:{available:{type:'boolean'},currency:{type:'string',enum:[currency]},publicTotalLow:{type:'number',minimum:0},publicTotalHigh:{type:'number',minimum:0},sourceUrls:{type:'array',maxItems:12,items:{type:'string'}}},required:['available','currency','publicTotalLow','publicTotalHigh','sourceUrls']};
@@ -264,6 +266,7 @@ export const onRequestPost = async ({request,env}:PagesContext):Promise<Response
     // Public benchmarks were researched for the original choices, not replacement supplier products.
     suggestion={...supplierSuggestion,...(!supplierSelectionsChanged&&priceEstimate?{priceEstimate}:{}),flightPlanning};
     if(supplierSelectionsChanged)delete suggestion.priceEstimate;
+    suggestion={...suggestion,hotelStays:markHotelVerification(suggestion.hotelStays,hotelEvidence)};
     return json({suggestion,requestId});
   } catch (error) {
     const message=error instanceof Error ? error.message : 'Unknown error';
