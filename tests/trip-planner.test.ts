@@ -172,11 +172,27 @@ test('builds long researched itineraries in parallel day batches',async()=>{
   const originalFetch=globalThis.fetch;let modelCalls=0;const tavilyQueries:string[]=[];let queriesBeforeRoute=-1;
   globalThis.fetch=async(url,init)=>{
     if(new URL(String(url)).hostname==='api.tavily.com'){tavilyQueries.push((JSON.parse(String(init?.body||'{}')) as {query?:string}).query??'');return new Response(JSON.stringify({results:[{title:'Thailand traveller research',url:source,content:'Current traveller and hotel review context with a public price.'},{title:'Thailand forum research',url:sourceTwo,content:'Current route and destination discussion with an excursion price.'}]}),{status:200,headers:{'Content-Type':'application/json'}})}
-    modelCalls+=1;const body=JSON.parse(String(init?.body||'{}')) as {input?:string};const input=JSON.parse(body.input||'{}') as {task?:string;dayRange?:{start:number;end:number}};
+    modelCalls+=1;const body=JSON.parse(String(init?.body||'{}')) as {input?:string;text:{format:{schema:{required:string[];properties:Record<string,{properties:{day?:{enum:number[]};place?:{enum:string[]};options:{minItems:number;maxItems:number}}}>}}}};const input=JSON.parse(body.input||'{}') as {task?:string;dayRange?:{start:number;end:number}};
     if(input.task==='create_itinerary_core'){queriesBeforeRoute=tavilyQueries.length;return openAiResponse(core);}
-    if(input.task==='create_hotel_stays')return openAiResponse({hotelStays:[...core.hotelStays,...core.hotelStays],travellerInsights:core.travellerInsights});
+    if(input.task==='create_hotel_stays'){
+      const schema=body.text.format.schema;
+      assert.deepEqual(schema.required,[...core.hotelStays.map((_,index)=>`stay_${index+1}`),'travellerInsights']);
+      for(const [index,stay] of core.hotelStays.entries()){
+        assert.deepEqual(schema.properties[`stay_${index+1}`].properties.place?.enum,[stay.place]);
+        assert.equal(schema.properties[`stay_${index+1}`].properties.options.maxItems,1);
+      }
+      return openAiResponse({...Object.fromEntries(core.hotelStays.map((stay,index)=>[`stay_${index+1}`,{...stay,options:stay.options.slice(0,1)}])),travellerInsights:core.travellerInsights});
+    }
     if(input.task==='calculate_public_price_basis')return openAiResponse({available:true,currency:'EUR',publicTotalLow:4200,publicTotalHigh:5200,sourceUrls:[source,sourceTwo]});
-    return openAiResponse({dayPlans:days(input.dayRange?.start??1,input.dayRange?.end??8)});
+    const requestedDays=days(input.dayRange?.start??1,input.dayRange?.end??8);
+    const schema=body.text.format.schema;
+    assert.deepEqual(schema.required,requestedDays.map(day=>`day_${day.day}`));
+    for(const day of requestedDays){
+      assert.deepEqual(schema.properties[`day_${day.day}`].properties.day?.enum,[day.day]);
+      assert.equal(schema.properties[`day_${day.day}`].properties.options.minItems,1);
+      assert.equal(schema.properties[`day_${day.day}`].properties.options.maxItems,1);
+    }
+    return openAiResponse(Object.fromEntries(requestedDays.map(day=>[`day_${day.day}`,{...day,options:[{...day.options[1],sourceUrls:['https://invented.example/activity',sourceTwo]}]}])));
   };
   const response=await onRequestPost({request,env:{OPENAI_API_KEY:'test-key',TAVILY_API_KEY:'research-key'}}).finally(()=>{globalThis.fetch=originalFetch});
   assert.equal(response.status,200);
@@ -185,7 +201,7 @@ test('builds long researched itineraries in parallel day batches',async()=>{
   assert.equal(body.suggestion.hotelStays.length,5);
   // Invented citations are dropped, and no unrelated research page is substituted for them.
   assert.ok(body.suggestion.dayPlans.every(day=>day.options.every(option=>!option.sources.some(item=>item.url.includes('invented.example')))));
-  assert.ok(body.suggestion.dayPlans.every(day=>day.options[0].sources.length===0&&day.options[1].sources.length===1&&day.options[1].sources[0].url===sourceTwo));
+  assert.ok(body.suggestion.dayPlans.every(day=>day.options.length===1&&day.options[0].sources.length===1&&day.options[0].sources[0].url===sourceTwo));
   assert.ok(body.suggestion.hotelStays.every(stay=>stay.options.every(option=>option.sources[0].url===source)));
   // The cited page never names these invented-sounding hotels, so they stay flagged for the consultant.
   assert.ok(body.suggestion.hotelStays.every(stay=>stay.options.every(option=>(option as {verification?:string}).verification==='unverified')));
@@ -193,8 +209,11 @@ test('builds long researched itineraries in parallel day batches',async()=>{
   assert.equal(body.suggestion.priceEstimate.totalHigh,6250);
   assert.deepEqual(body.suggestion.priceEstimate.sourceDomains,['tripadvisor.com','reddit.com']);
   assert.ok(tavilyQueries.some(query=>query.includes('Bangkok Comfort One')&&query.includes('publicly listed room price')));
-  assert.ok(tavilyQueries.some(query=>query.includes('Named heritage experience 1')&&query.includes('publicly listed excursion')));
+  assert.ok(tavilyQueries.some(query=>query.includes('Named nature experience 1')&&query.includes('publicly listed excursion')));
   assert.equal(modelCalls,7);
+  const complete={...core,hotelStays:core.hotelStays.map(stay=>({...stay,options:stay.options.slice(0,1)})),dayPlans:days(1,16).map(day=>({...day,options:day.options.slice(0,1)}))};
+  assert.ok(normalizeTripSuggestion(complete,'en',new Date(),16));
+  assert.equal(normalizeTripSuggestion({...complete,dayPlans:[complete.dayPlans[0],...complete.dayPlans.slice(0,15)]},'en',new Date(),16),null);
   // Research starts only once the route exists: one hotel and one experience search per overnight base.
   assert.equal(queriesBeforeRoute,0);
   for(const base of ['Bangkok','Ayutthaya','Sukhothai','Chiang Mai','Chiang Rai']){
