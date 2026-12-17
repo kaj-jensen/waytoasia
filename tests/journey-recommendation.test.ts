@@ -50,7 +50,7 @@ test('budget, rooms, hotel style and transport preferences are bounded and prese
 });
 test('the email includes the full journey and an explicit offer link, escapes prose and omits test supplier data',()=>{
  const email=journeyEmail({...fixture,title:'Journey <script>unsafe</script>'},profile,'en','https://waytoasia.com/en/trip-planner/?trip='+'a'.repeat(43));
- assert.match(email.html,/Journey &lt;script&gt;unsafe/);assert.doesNotMatch(email.html,/<script>|Test supplier hotel|Koh Yao Yai Hillside/);
+ assert.match(email.html,/Journey &lt;script&gt;unsafe/);assert.doesNotMatch(email.html,/<script>|Test supplier hotel|Koh Yao Yai Hillside/i);
  assert.match(email.text,/Day 14/);assert.match(email.text,/Bangkok Researched Hotel/);assert.match(email.html,/#priced-offer/);assert.match(email.html,/Convert this into a priced offer/);assert.doesNotMatch(email.html,/api\/trip-enquiry/);
  assert.equal(parseJourneyContact({name:'Name',email:'a@example.com',consent:false}),null);
 });
@@ -70,8 +70,8 @@ test('optional email delivers the full design without sending customer contact d
  let modelInput='',storedProfile:Record<string,unknown>={},emailText='';
  const complete={...fixture,hotelStays:fixture.hotelStays.map(stay=>({...stay,options:[hotel('one-'+stay.place,stay.place+' Hotel One'),hotel('two-'+stay.place,stay.place+' Hotel Two')]})),dayPlans:Array.from({length:14},(_,i)=>({day:i+1,place:fixture.route[i<5?0:i<10?1:2].place,theme:'A considered local day',options:[option('a-'+i,'Local experience '+i),option('b-'+i,'Alternative experience '+i)]}))};
  t.mock.method(globalThis,'fetch',async(url:RequestInfo|URL,init?:RequestInit)=>{
-  if(String(url).includes('api.openai.com')){modelInput=String(init?.body);return Response.json({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(complete)}]}]})}
-  if(String(url).includes('api.resend.com')){emailText=JSON.parse(String(init?.body)).text;return Response.json({id:'test-email'})}
+  if(new URL(url instanceof Request?url.url:String(url)).hostname==='api.openai.com'){modelInput=String(init?.body);return Response.json({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(complete)}]}]})}
+  if(new URL(url instanceof Request?url.url:String(url)).hostname==='api.resend.com'){emailText=JSON.parse(String(init?.body)).text;return Response.json({id:'test-email'})}
   throw Error('Unexpected network destination');
  });
  const db={prepare(){return {bind(...values:unknown[]){storedProfile=JSON.parse(String(values[2]));return {async run(){return {meta:{changes:1}}}}}}}};
