@@ -4,6 +4,7 @@ import type {HbxSecretBindings} from '../../src/lib/suppliers/hbx';
 import {planFlights} from '../_lib/planner-flights';
 import {citationKey,markHotelVerification,reconcileDraftCitations} from '../_lib/citations';
 import {saveTrip,type SavedTripEnv} from '../_lib/saved-trips';
+import {researchRouteStops} from '../_lib/stop-research';
 import {assessTripSuggestionQuality,estimateTripPrice,hotelStandardForBudget,normalizeRouteStops,normalizeTripSuggestion,parseTripPlannerRefinement,parseTripPlannerRequest,tripCatalogForAgent,tripPlannerCurrencyForLocale,tripSuggestionJsonSchema,type TravellerResearchSource,type TripSuggestion} from '../../src/lib/tripPlanner';
 
 interface Env extends HbxSecretBindings, SavedTripEnv { LITEAPI_SANDBOX_KEY?:string; SERPAPI_API_KEY?:string; OPENAI_API_KEY?:string;OPENAI_MODEL?:string;TAVILY_API_KEY?:string }
@@ -54,17 +55,6 @@ const searchWithTavily=async(queries:string[],apiKey:string,options?:{maxSources
     const url=parsed.toString();if(seen.has(url))return [];seen.add(url);
     return [{id:`R${seen.size}`,title:typeof result.title==='string'?result.title.slice(0,180):url,url,domain:parsed.hostname.replace(/^www\./,''),excerpt:typeof result.content==='string'?result.content.slice(0,1000):''}];
   }).slice(0,options?.maxSources??40);
-};
-
-const researchWithTavily=async(profile:NonNullable<ReturnType<typeof parseTripPlannerRequest>>,apiKey:string):Promise<TravellerResearchSource[]>=>{
-  const destinations=profile.destinationIdeas||profile.destinations.join(', ')||'Asia';
-  const interests=profile.interests.join(', ')||'culture';
-  const hotelTier=profile.budget==='luxury'?'distinctive top-tier luxury':profile.budget==='premium'?'upscale premium':profile.budget==='value'?'dependable mid-range value':'upper-mid-range 4-star comfort, excluding 5-star and luxury';
-  const queries=[
-    `${destinations} best well reviewed ${hotelTier} hotels spacious rooms room size traveller reviews`,
-    `${destinations} best ${interests} tours excursions markets cooking classes historic sites nature experiences traveller reviews`,
-  ];
-  return searchWithTavily(queries,apiKey);
 };
 
 const compactSearchValue=(value:string):string=>value.replace(/[\r\n\t]+/g,' ').replace(/["“”]/g,'').trim().slice(0,120);
@@ -165,12 +155,11 @@ export const onRequestPost = async ({request,env,waitUntil}:PagesContext):Promis
   let generationStage='research';
   try {
     emit({type:'stage',stage:'research'});
-    // Retrieve sources first, then let OpenAI compose from that bounded evidence.
-    // This is much faster and more predictable than a long agentic search call.
-    const tavilyResearch=env.TAVILY_API_KEY?await researchWithTavily(profile,env.TAVILY_API_KEY):[];
+    // Research now runs per overnight base after the core route exists, so the route call
+    // itself starts immediately without generic whole-trip sources.
     generationStage='model';
     emit({type:'stage',stage:'route'});
-    const userPayload=refinement?{task:'revise_itinerary',travellerProfile:profile,currentItinerary:refinement.currentSuggestion,travellerRefinement:refinement.instruction,verifiedResearchSources:tavilyResearch,wayToAsiaCatalogue:tripCatalogForAgent()}:{task:'create_itinerary',travellerProfile:profile,verifiedResearchSources:tavilyResearch,wayToAsiaCatalogue:tripCatalogForAgent()};
+    const userPayload=refinement?{task:'revise_itinerary',travellerProfile:profile,currentItinerary:refinement.currentSuggestion,travellerRefinement:refinement.instruction,verifiedResearchSources:[],wayToAsiaCatalogue:tripCatalogForAgent()}:{task:'create_itinerary',travellerProfile:profile,verifiedResearchSources:[],wayToAsiaCatalogue:tripCatalogForAgent()};
     const callOpenAi=async(input:unknown,useWebSearch:boolean,options?:{schema?:unknown;name?:string;maxTokens?:number;reasoning?:'none'|'low'}):Promise<OpenAiResponse>=>{
       const model=useWebSearch?'gpt-5.4-mini':env.OPENAI_MODEL||'gpt-4.1-mini';
       const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${env.OPENAI_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,...(model.startsWith('gpt-5')?{reasoning:{effort:options?.reasoning??'low'}}:{}),instructions:systemPrompt,input:JSON.stringify(input),max_output_tokens:options?.maxTokens??12000,text:{format:{type:'json_schema',name:options?.name??'trip_suggestion',strict:true,schema:options?.schema??tripSuggestionJsonSchema}},...(useWebSearch?{tools:[{type:'web_search',filters:{allowed_domains:researchDomains},search_context_size:'medium'}],tool_choice:'required',include:['web_search_call.action.sources']}:{})}),signal:AbortSignal.timeout(70000)});
@@ -182,43 +171,59 @@ export const onRequestPost = async ({request,env,waitUntil}:PagesContext):Promis
       if(payload.status&&payload.status!=='completed')throw Object.assign(new Error(`OpenAI response was ${String(payload.status)}.`),{phase:options?.name??'trip_suggestion',diagnosticCode:payload.status==='incomplete'?'AI_INCOMPLETE':'AI_RESPONSE_FAILED'});
       return payload;
     };
-    let initial:OpenAiResponse;
     let parsed:unknown;
-    let travellerResearch:TravellerResearchSource[];
-    if(tavilyResearch.length){
+    let travellerResearch:TravellerResearchSource[]=[];
+    let staged=false;
+    if(env.TAVILY_API_KEY){
       const dayPlanProperty=tripSuggestionJsonSchema.properties.dayPlans;
       const hotelStayProperty=tripSuggestionJsonSchema.properties.hotelStays;
+      const insightsProperty=tripSuggestionJsonSchema.properties.travellerInsights;
       const requestedHotelStandard=hotelStandardForBudget(profile.budget);
       const hotelOptionProperty=hotelStayProperty.items.properties.options.items;
       const strictHotelStayProperty={...hotelStayProperty,items:{...hotelStayProperty.items,properties:{...hotelStayProperty.items.properties,options:{...hotelStayProperty.items.properties.options,items:{...hotelOptionProperty,properties:{...hotelOptionProperty.properties,standard:{type:'string',enum:[requestedHotelStandard],description:`Must be exactly ${requestedHotelStandard}; the named property must genuinely belong to this market tier.`}}}}}}};
       const hotelInstruction=`All hotel choices must be genuinely ${requestedHotelStandard}. Do not upgrade or downgrade the traveller. When ${requestedHotelStandard} is Comfort, exclude hotels marketed as premium, five-star luxury, palace, legend, or ultra-luxury even if they have excellent reviews. Every name must be one exact, currently operating hotel, resort or cruise vessel supported by the cited source; never return an agency, restaurant, generic option, category, shortlist or placeholder.`;
-      const coreSchema={...tripSuggestionJsonSchema,properties:{...tripSuggestionJsonSchema.properties,hotelStays:{type:'array',maxItems:0,items:hotelStayProperty.items},dayPlans:{type:'array',maxItems:0,items:dayPlanProperty.items}}};
-      initial=await callOpenAi({...userPayload,task:'create_itinerary_core'},false,{schema:coreSchema,name:'trip_suggestion_core',maxTokens:3500,reasoning:'none'});
+      // The route is built before any research; travellerInsights come later from the per-stop sources.
+      const coreSchema={...tripSuggestionJsonSchema,properties:{...tripSuggestionJsonSchema.properties,hotelStays:{type:'array',maxItems:0,items:hotelStayProperty.items},dayPlans:{type:'array',maxItems:0,items:dayPlanProperty.items},travellerInsights:{...insightsProperty,maxItems:0}}};
+      const initial=await callOpenAi({...userPayload,task:'create_itinerary_core'},false,{schema:coreSchema,name:'trip_suggestion_core',maxTokens:3500,reasoning:'none'});
       const core=JSON.parse(outputTextFromOpenAi(initial)) as Record<string,unknown>;
       const previewRoute=normalizeRouteStops(core.route);
       if(previewRoute.length)emit({type:'route',title:typeof core.title==='string'?core.title:'',route:previewRoute});
       emit({type:'stage',stage:'details'});
-      const routeCount=Array.isArray(core.route)?core.route.length:0;
-      const dayChunkSize=5;
-      const chunks=Array.from({length:Math.ceil(profile.durationDays/dayChunkSize)},(_,index)=>({start:index*dayChunkSize+1,end:Math.min(profile.durationDays,(index+1)*dayChunkSize)}));
-      const hotelSchema={type:'object',additionalProperties:false,properties:{hotelStays:{...strictHotelStayProperty,minItems:routeCount,maxItems:routeCount}},required:['hotelStays']};
-      const [hotelResponse,...dayResponses]=await Promise.all([
-        callOpenAi({task:'create_hotel_stays',travellerProfile:profile,route:core.route,verifiedResearchSources:tavilyResearch,requiredHotelStandard:requestedHotelStandard,instruction:`Return one hotel stay for every route chapter, in the identical order, with exactly two choices. ${hotelInstruction}`},false,{schema:hotelSchema,name:'trip_hotels',maxTokens:Math.min(9000,1800+routeCount*1200),reasoning:'none'}),
-        ...chunks.map(({start,end})=>{
-        const count=end-start+1;
-        const daySchema={type:'object',additionalProperties:false,properties:{dayPlans:{...dayPlanProperty,minItems:count,maxItems:count}},required:['dayPlans']};
-        return callOpenAi({task:'create_day_plan_chunk',travellerProfile:profile,route:core.route,dayRange:{start,end},verifiedResearchSources:tavilyResearch,instruction:'Return each requested day exactly once, with exactly two specific selectable options per day.'},false,{schema:daySchema,name:`trip_days_${start}_${end}`,maxTokens:Math.min(9000,1500+count*1200),reasoning:'none'});
-      })]);
-      const hotelChunk=JSON.parse(outputTextFromOpenAi(hotelResponse)) as {hotelStays?:unknown[]};
-      const hotelStays=Array.isArray(hotelChunk.hotelStays)?hotelChunk.hotelStays:[];
-      const dayPlans=dayResponses.flatMap(response=>{
-        const chunk=JSON.parse(outputTextFromOpenAi(response)) as {dayPlans?:unknown[]};
-        return Array.isArray(chunk.dayPlans)?chunk.dayPlans:[];
-      });
-      parsed={...core,hotelStays,dayPlans};
-      travellerResearch=tavilyResearch;
-    }else{
-      initial=await callOpenAi(userPayload,true);
+      // One hotel and one experience search per overnight base, in parallel, cached for 7 days.
+      generationStage='research';
+      const tavilyKey=env.TAVILY_API_KEY;
+      const stopResearch=await researchRouteStops({route:previewRoute,budget:profile.budget,interests:profile.interests,search:query=>searchWithTavily([query],tavilyKey,{maxSources:6}),db:env.PROPOSALS_DB});
+      console.log('Per-stop research',{requestId,cached:stopResearch.cachedSearches,live:stopResearch.liveSearches,hotelSources:stopResearch.hotelSources.length,experienceSources:stopResearch.experienceSources.length});
+      generationStage='model';
+      if(stopResearch.hotelSources.length&&stopResearch.experienceSources.length){
+        const hotelResearch=stopResearch.hotelSources,experienceResearch=stopResearch.experienceSources;
+        const routeCount=Array.isArray(core.route)?core.route.length:0;
+        const dayChunkSize=5;
+        const chunks=Array.from({length:Math.ceil(profile.durationDays/dayChunkSize)},(_,index)=>({start:index*dayChunkSize+1,end:Math.min(profile.durationDays,(index+1)*dayChunkSize)}));
+        const hotelSchema={type:'object',additionalProperties:false,properties:{hotelStays:{...strictHotelStayProperty,minItems:routeCount,maxItems:routeCount},travellerInsights:insightsProperty},required:['hotelStays','travellerInsights']};
+        const [hotelResponse,...dayResponses]=await Promise.all([
+          callOpenAi({task:'create_hotel_stays',travellerProfile:profile,route:core.route,verifiedResearchSources:hotelResearch,requiredHotelStandard:requestedHotelStandard,instruction:`Return one hotel stay for every route chapter, in the identical order, with exactly two choices. ${hotelInstruction} Also return 2–4 travellerInsights for this route, each supported by at least one exact URL from verifiedResearchSources.`},false,{schema:hotelSchema,name:'trip_hotels',maxTokens:Math.min(9000,2200+routeCount*1200),reasoning:'none'}),
+          ...chunks.map(({start,end})=>{
+          const count=end-start+1;
+          const daySchema={type:'object',additionalProperties:false,properties:{dayPlans:{...dayPlanProperty,minItems:count,maxItems:count}},required:['dayPlans']};
+          return callOpenAi({task:'create_day_plan_chunk',travellerProfile:profile,route:core.route,dayRange:{start,end},verifiedResearchSources:experienceResearch,instruction:'Return each requested day exactly once, with exactly two specific selectable options per day.'},false,{schema:daySchema,name:`trip_days_${start}_${end}`,maxTokens:Math.min(9000,1500+count*1200),reasoning:'none'});
+        })]);
+        const hotelChunk=JSON.parse(outputTextFromOpenAi(hotelResponse)) as {hotelStays?:unknown[];travellerInsights?:unknown[]};
+        const hotelStays=Array.isArray(hotelChunk.hotelStays)?hotelChunk.hotelStays:[];
+        const travellerInsights=Array.isArray(hotelChunk.travellerInsights)?hotelChunk.travellerInsights:[];
+        const dayPlans=dayResponses.flatMap(response=>{
+          const chunk=JSON.parse(outputTextFromOpenAi(response)) as {dayPlans?:unknown[]};
+          return Array.isArray(chunk.dayPlans)?chunk.dayPlans:[];
+        });
+        parsed={...core,hotelStays,dayPlans,travellerInsights};
+        travellerResearch=mergeResearchSources(hotelResearch,experienceResearch);
+        staged=true;
+      }else{
+        console.warn('Per-stop research returned no sources; using web-search generation',{requestId});
+      }
+    }
+    if(!staged){
+      const initial=await callOpenAi(userPayload,true);
       travellerResearch=sourcesFromOpenAi(initial);
       parsed=JSON.parse(outputTextFromOpenAi(initial)) as unknown;
     }
