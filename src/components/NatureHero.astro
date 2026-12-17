@@ -29,7 +29,7 @@ const controls:Record<Locale,{play:string;pause:string;place:string;sequence:str
 const labels=controls[locale];
 ---
 <div class="nature-hero" data-nature-hero>
- <Picture class="hero-image" src={arashiyama} widths={[480,800,1200,1500]} sizes="100vw" width={1500} fallbackFormat="webp" formats={['avif','webp']} quality={60} {alt} loading="eager" fetchpriority="high" />
+ <Picture class="hero-image" src={arashiyama} widths={[480,800,1200,1500]} sizes="100vw" width={1500} fallbackFormat="webp" formats={['avif','webp']} quality={50} {alt} loading="eager" fetchpriority="high" />
  <video class="hero-video" data-hero-video data-desktop="/media/asia-hero-desktop.mp4" data-mobile="/media/asia-hero-mobile.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
  <div class="hero-shade" aria-hidden="true"></div>
  <div class="hero-copy-slot"><slot /></div>

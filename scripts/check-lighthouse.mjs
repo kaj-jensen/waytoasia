@@ -34,6 +34,7 @@ try{
   const result=await lighthouse(url.href,{port:chrome.port,output:'json',onlyCategories:['performance','accessibility','seo'],logLevel:'error'});
   if(!result||result.lhr.runtimeError)throw new Error('Lighthouse did not complete: '+JSON.stringify(result?.lhr.runtimeError));
   await import('node:fs/promises').then(fs=>fs.writeFile(`.lighthouseci/report-${index}.json`,result.report));
+  console.log(`METRICS ${url.pathname} ${JSON.stringify(Object.fromEntries(['first-contentful-paint','speed-index','largest-contentful-paint','total-blocking-time'].map(id=>[id,result.lhr.audits[id]?.numericValue])))}`);
   for(const [name,[severity,threshold]] of Object.entries(config.ci.assert.assertions)){
    const actual=name.startsWith('categories:')?result.lhr.categories[name.split(':')[1]]?.score:result.lhr.audits[name]?.numericValue;
    const pass=typeof actual==='number'&&(threshold.minScore===undefined||actual>=threshold.minScore)&&(threshold.maxNumericValue===undefined||actual<=threshold.maxNumericValue);
