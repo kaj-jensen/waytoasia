@@ -404,5 +404,8 @@
   "Your trip is saved for 30 days.": "Reisen din er lagret i 30 dager.",
   "Copy private link": "Kopier privat lenke",
   "Link copied": "Lenke kopiert",
-  "This saved trip has expired or the link is not valid.": "Denne lagrede reisen er utløpt, eller lenken er ikke gyldig."
+  "This saved trip has expired or the link is not valid.": "Denne lagrede reisen er utløpt, eller lenken er ikke gyldig.",
+  "No journey matches all your choices yet. These come closest.": "Ingen reise passer ennå med alle valgene dine. Disse kommer nærmest.",
+  "Clear filters": "Nullstill filtre",
+  "Design this journey with us": "Planlegg reisen med oss"
 }

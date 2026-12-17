@@ -350,5 +350,8 @@
   "Your trip is saved for 30 days.": "Il tuo viaggio resta salvato per 30 giorni.",
   "Copy private link": "Copia link privato",
   "Link copied": "Link copiato",
-  "This saved trip has expired or the link is not valid.": "Questo viaggio salvato è scaduto o il link non è valido."
+  "This saved trip has expired or the link is not valid.": "Questo viaggio salvato è scaduto o il link non è valido.",
+  "No journey matches all your choices yet. These come closest.": "Nessun viaggio corrisponde ancora a tutte le tue scelte. Questi sono i più vicini.",
+  "Clear filters": "Azzera i filtri",
+  "Design this journey with us": "Progetta questo viaggio con noi"
 }

@@ -478,5 +478,8 @@
   "Your trip is saved for 30 days.": "Din rejse er gemt i 30 dage.",
   "Copy private link": "Kopiér privat link",
   "Link copied": "Link kopieret",
-  "This saved trip has expired or the link is not valid.": "Denne gemte rejse er udløbet, eller linket er ikke gyldigt."
+  "This saved trip has expired or the link is not valid.": "Denne gemte rejse er udløbet, eller linket er ikke gyldigt.",
+  "No journey matches all your choices yet. These come closest.": "Ingen rejse matcher endnu alle dine valg. Disse kommer tættest på.",
+  "Clear filters": "Nulstil filtre",
+  "Design this journey with us": "Planlæg rejsen med os"
 }

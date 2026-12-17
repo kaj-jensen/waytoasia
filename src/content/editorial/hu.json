@@ -546,5 +546,8 @@
   "Your trip is saved for 30 days.": "Az utazásodat 30 napig megőrizzük.",
   "Copy private link": "Privát link másolása",
   "Link copied": "Link kimásolva",
-  "This saved trip has expired or the link is not valid.": "Ez a mentett utazás lejárt, vagy a link nem érvényes."
+  "This saved trip has expired or the link is not valid.": "Ez a mentett utazás lejárt, vagy a link nem érvényes.",
+  "No journey matches all your choices yet. These come closest.": "Még nincs olyan utazás, amely minden választásának megfelel. Ezek állnak hozzá a legközelebb.",
+  "Clear filters": "Szűrők törlése",
+  "Design this journey with us": "Tervezze meg velünk ezt az utat"
 }

@@ -379,5 +379,8 @@
   "Your trip is saved for 30 days.": "Je reis wordt 30 dagen bewaard.",
   "Copy private link": "Privélink kopiëren",
   "Link copied": "Link gekopieerd",
-  "This saved trip has expired or the link is not valid.": "Deze bewaarde reis is verlopen of de link is niet geldig."
+  "This saved trip has expired or the link is not valid.": "Deze bewaarde reis is verlopen of de link is niet geldig.",
+  "No journey matches all your choices yet. These come closest.": "Nog geen reis past bij al je keuzes. Deze komen het dichtst in de buurt.",
+  "Clear filters": "Filters wissen",
+  "Design this journey with us": "Ontwerp deze reis met ons"
 }

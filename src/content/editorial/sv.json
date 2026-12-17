@@ -379,5 +379,8 @@
   "Your trip is saved for 30 days.": "Din resa sparas i 30 dagar.",
   "Copy private link": "Kopiera privat länk",
   "Link copied": "Länken kopierad",
-  "This saved trip has expired or the link is not valid.": "Den sparade resan har gått ut eller så är länken inte giltig."
+  "This saved trip has expired or the link is not valid.": "Den sparade resan har gått ut eller så är länken inte giltig.",
+  "No journey matches all your choices yet. These come closest.": "Ingen resa matchar alla dina val ännu. De här kommer närmast.",
+  "Clear filters": "Rensa filter",
+  "Design this journey with us": "Planera resan med oss"
 }
