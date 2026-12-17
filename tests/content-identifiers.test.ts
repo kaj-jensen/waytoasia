@@ -42,3 +42,18 @@ test('catalogue photographs use local responsive files and retain exclusive tour
   for(const variant of image.variants){assert.ok(statSync('public'+variant.src).size>0);assert.ok(variant.src.includes(image.assetId));assert.ok(photoSrcSet(source)!.includes(`${variant.src} ${variant.width}w`)||variant.width===240);}
  }
 });
+
+test('destination WebP candidates report their real width and never upscale the supplied photo',async()=>{
+ const sharp=(await import('sharp')).default;
+ for(const original of ['/images/destinations/vietnam-boat-2448.jpg','/images/destinations/thailand-temple-2536.jpg']){
+  const source=await sharp('public'+original).metadata();
+  const candidates=photoSrcSet(original,[240,480,768,1200,2200])!.split(', ');
+  for(const candidate of candidates){
+   const [file,declared]=candidate.split(' ');
+   const actual=await sharp('public'+file).metadata();
+   assert.equal(actual.width,Number(declared.replace('w','')));
+   assert.ok(actual.width!<=source.width!);
+   assert.ok(file.endsWith('.webp'));
+  }
+ }
+});

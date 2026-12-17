@@ -11,8 +11,8 @@ export function photoSize(src:string,width:number){
  const journal=journalVariant(src,width);if(journal)return journal.src;
  if(src.startsWith('/images/catalogue/'))return src.replace(/-\d+\.webp$/,`-${[240,480,768,1200,1600,2200].find(size=>size>=width)||2200}.webp`);
  if(src.startsWith('/images/destinations/south-korea-hero-'))return src.replace(/-\d+\.webp$/,`-${[480,768,1200,1600,2200].find(size=>size>=width)||2200}.webp`);
- if(src.startsWith('/images/destinations/vietnam-boat-'))return src.replace(/-\d+\.jpg$/,`-${[480,768,1200,2448].find(size=>size>=width)||2448}.jpg`);
- if(src.startsWith('/images/destinations/thailand-temple-'))return src.replace(/-\d+\.jpg$/,`-${[480,768,1200,2536].find(size=>size>=width)||2536}.jpg`);
+ if(src.startsWith('/images/destinations/vietnam-boat-'))return src.replace(/-\d+\.(?:jpg|webp)$/,`-${[480,768,1200,2448].find(size=>size>=width)||2448}.webp`);
+ if(src.startsWith('/images/destinations/thailand-temple-'))return src.replace(/-\d+\.(?:jpg|webp)$/,`-${[480,768,1200,1600].find(size=>size>=width)||1600}.webp`);
  if(src.startsWith('/images/tours/korea-market-'))return src.replace(/-\d+\.jpg$/,`-${[480,768,1200,1920,2400].find(size=>size>=width)||2400}.jpg`);
  if(src.startsWith('/images/tours/china-rivers-'))return src.replace(/-\d+\.jpg$/,`-${[480,768,1200,1920,2400].find(size=>size>=width)||2400}.jpg`);
  if(!src.startsWith('https://images.unsplash.com/'))return src;
