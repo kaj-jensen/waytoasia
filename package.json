@@ -37,7 +37,7 @@
     "d3-shape": "^3.2.0",
     "jose": "^6.2.12",
     "maplibre-gl": "^6.9.0",
-    "parse5": "^7.3.0",
+    "parse5": "^8.1.1",
     "react": "latest",
     "react-dom": "latest",
     "svix": "^2.6.1",
